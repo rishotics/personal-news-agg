@@ -3,7 +3,7 @@ import logging
 from datetime import datetime
 
 from config import EDITION_TZ
-from services.claude_client import search_and_summarize
+from services.llm_client import search_and_summarize
 
 logger = logging.getLogger(__name__)
 

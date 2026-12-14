@@ -6,7 +6,7 @@ from dataclasses import dataclass
 import feedparser
 
 from config import PRODUCT_HUNT_PICK_COUNT
-from services.claude_client import summarize
+from services.llm_client import summarize
 
 logger = logging.getLogger(__name__)
 

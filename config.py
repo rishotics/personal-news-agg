@@ -5,6 +5,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 load_dotenv()
+load_dotenv(Path(__file__).parent / ".env.local")
 
 # Paths
 BASE_DIR = Path(__file__).parent
@@ -13,6 +14,7 @@ TEMPLATES_DIR = BASE_DIR / "templates"
 
 # API Keys
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
 MONGODB_URI = os.getenv("MONGODB_URI", "")
@@ -26,8 +28,10 @@ NEWS_API_KEY = os.getenv("NEWS_API_KEY", "")
 # fixed offset is correct and avoids a tzdata dependency.
 EDITION_TZ = timezone(timedelta(hours=5, minutes=30))
 
-# Claude
-CLAUDE_MODEL = "claude-sonnet-5"
+# LLM provider: "openai" or "anthropic". Defaults to OpenAI when its key is set.
+LLM_PROVIDER = (os.getenv("LLM_PROVIDER") or ("openai" if OPENAI_API_KEY else "anthropic")).lower()
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-5.5")
+ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5")
 
 # World news, bucketed by topic. Each bucket gets its own Claude call and a
 # guaranteed number of slots, so finance and geopolitics can't be crowded out

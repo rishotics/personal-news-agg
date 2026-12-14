@@ -14,7 +14,7 @@ from config import (
     FUNDING_RSS_FEEDS,
     FUNDING_SIGNAL_COUNT,
 )
-from services.claude_client import summarize
+from services.llm_client import summarize
 from services import mongo_store
 
 logger = logging.getLogger(__name__)

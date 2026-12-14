@@ -8,7 +8,7 @@ import feedparser
 import requests
 
 from config import NEWS_BUCKETS, NEWS_API_KEY, MAX_ARTICLES_BEFORE_DEDUP, EDITION_TZ
-from services.claude_client import summarize
+from services.llm_client import summarize
 from services.mongo_store import get_edition_by_date
 
 logger = logging.getLogger(__name__)

@@ -4,3 +4,4 @@ output/newspaper_*.html
 __pycache__/
 *.pyc
 .venv/
+.env.local

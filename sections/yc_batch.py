@@ -4,7 +4,7 @@ import logging
 import requests
 
 from config import MAX_YC_PICKS, X_BEARER_TOKEN, YC_TWITTER_ACCOUNTS
-from services.claude_client import search_and_summarize, summarize
+from services.llm_client import search_and_summarize, summarize
 
 logger = logging.getLogger(__name__)
 

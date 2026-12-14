@@ -5,7 +5,7 @@ import feedparser
 import requests
 
 from config import X_BEARER_TOKEN, TWITTER_ACCOUNTS, MAX_TWEETS_PER_SEARCH
-from services.claude_client import summarize
+from services.llm_client import summarize
 
 logger = logging.getLogger(__name__)
 

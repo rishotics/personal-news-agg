@@ -4,7 +4,7 @@ import logging
 import feedparser
 
 from config import INDIA_RSS_FEEDS, MAX_INDIA_ITEMS
-from services.claude_client import summarize
+from services.llm_client import summarize
 
 logger = logging.getLogger(__name__)
 
