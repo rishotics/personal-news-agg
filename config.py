@@ -44,7 +44,34 @@ _GOOGLE_NEWS = (
     "https://news.google.com/rss/search?q=when:24h+site:{}&hl=en-US&gl=US&ceid=US:en"
 )
 
+# Order here is the order on the page: tech and business lead with the most
+# slots, politics/geopolitics comes last.
 NEWS_BUCKETS = {
+    "Tech & AI": {
+        "quota": 6,
+        "feeds": [
+            "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml",
+            "https://techcrunch.com/feed/",
+            "https://feeds.arstechnica.com/arstechnica/technology-lab",
+            "https://hnrss.org/frontpage",
+            "https://www.theverge.com/rss/index.xml",
+            "https://www.wired.com/feed/tag/ai/latest/rss",
+            "https://feeds.bloomberg.com/technology/news.rss",
+            "https://www.cnbc.com/id/19854910/device/rss/rss.html",
+        ],
+    },
+    "Business & Markets": {
+        "quota": 6,
+        "feeds": [
+            "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain",
+            "https://www.cnbc.com/id/10000664/device/rss/rss.html",
+            "https://www.cnbc.com/id/10001147/device/rss/rss.html",
+            "https://feeds.bloomberg.com/markets/news.rss",
+            "https://www.economist.com/latest/rss.xml",
+            "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml",
+            _GOOGLE_NEWS.format("reuters.com") + "+business",
+        ],
+    },
     "Top Stories": {
         "quota": 3,
         "feeds": [
@@ -54,18 +81,7 @@ NEWS_BUCKETS = {
             _GOOGLE_NEWS.format("apnews.com"),
         ],
     },
-    "Finance & Markets": {
-        "quota": 3,
-        "feeds": [
-            "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain",
-            "https://www.cnbc.com/id/10000664/device/rss/rss.html",
-            "https://feeds.bloomberg.com/markets/news.rss",
-            "https://www.economist.com/latest/rss.xml",
-            "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml",
-            _GOOGLE_NEWS.format("reuters.com") + "+business",
-        ],
-    },
-    "Geopolitics": {
+    "Politics & Geopolitics": {
         "quota": 3,
         "feeds": [
             "https://www.aljazeera.com/xml/rss/all.xml",
@@ -73,15 +89,6 @@ NEWS_BUCKETS = {
             "https://warontherocks.com/feed/",
             "https://www.defenseone.com/rss/all/",
             "https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml",
-        ],
-    },
-    "Tech & AI": {
-        "quota": 3,
-        "feeds": [
-            "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml",
-            "https://techcrunch.com/feed/",
-            "https://feeds.arstechnica.com/arstechnica/technology-lab",
-            "https://hnrss.org/frontpage",
         ],
     },
 }
