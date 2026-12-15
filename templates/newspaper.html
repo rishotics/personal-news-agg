@@ -227,6 +227,80 @@
             line-height: 1.5;
         }
 
+
+        /* ── Developing-story badge ── */
+        .thread-badge {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #b45309;
+            border: 1px solid #f0c890;
+            background: #fff7e6;
+            padding: 1px 8px;
+            border-radius: 10px;
+            margin-bottom: 5px;
+        }
+
+        /* ── Votes ── */
+        .vote { display: flex; gap: 6px; margin-top: 6px; }
+        .vote button {
+            font: inherit;
+            font-size: 11px;
+            color: #999;
+            background: none;
+            border: 1px solid #e0d6c4;
+            border-radius: 12px;
+            padding: 1px 10px;
+            cursor: pointer;
+        }
+        .vote button:hover { color: #8b4513; border-color: #c8a27a; }
+        .vote button.on[data-v="1"] { color: #fff; background: #3f7d4e; border-color: #3f7d4e; }
+        .vote button.on[data-v="-1"] { color: #fff; background: #a3493a; border-color: #a3493a; }
+        .vote-hint { font-size: 11px; color: #aaa; font-style: italic; margin: -12px 0 18px; }
+
+        /* ── Outage banner ── */
+        .notice {
+            padding: 10px 16px;
+            margin-bottom: 24px;
+            background: #fff7e6;
+            border: 1px solid #f0c890;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #7c4a03;
+        }
+
+        /* ── Economy ── */
+        .econ-panel {
+            background: #f6efe0;
+            border: 1px solid #e3d5bb;
+            border-radius: 6px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
+        }
+        .econ-fed {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+        .econ-fed .move-cut { color: #3f7d4e; }
+        .econ-fed .move-hike { color: #a3493a; }
+        .econ-sub { font-size: 12px; color: #888; margin-bottom: 12px; }
+        .econ-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px 16px;
+            margin-bottom: 12px;
+        }
+        .econ-stat .k { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: #999; }
+        .econ-stat .v { font-size: 18px; font-weight: 700; color: #2c2c2c; }
+        .econ-stat .n { font-size: 11px; color: #888; }
+        .econ-stat .up { color: #a3493a; }
+        .econ-stat .down { color: #3f7d4e; }
+        .econ-brief { font-size: 15px; color: #333; line-height: 1.6; border-top: 1px solid #e3d5bb; padding-top: 12px; }
+
         /* ── Twitter section ── */
         .twitter-opening {
             font-size: 16px;
@@ -789,6 +863,59 @@
     </style>
 </head>
 <body>
+{% macro vote(item, section) -%}
+<div class="vote" data-url="{{ item.url|e }}" data-headline="{{ item.headline|e }}" data-theme="{{ (item.theme or '')|e }}" data-section="{{ section }}" data-date="{{ date_str }}">
+    <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
+    <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
+</div>
+{%- endmacro %}
+{% macro thread_badge(item) -%}
+{% if item.thread %}<div class="thread-badge">Developing &middot; Day {{ item.thread.day }} &middot; {{ item.thread.name|e }}</div>{% endif %}
+{%- endmacro %}
+{% macro bp(x) -%}{% if x is not none %}<span class="{{ 'up' if x > 0 else 'down' if x < 0 else '' }}">{{ '+' if x > 0 else '' }}{{ x }}bp</span>{% endif %}{%- endmacro %}
+{% macro economy_block() -%}
+    <div class="theme-label">Economy</div>
+    {% if economy.status is defined and economy.status == "error" %}
+        <div class="section-error">Economic data is temporarily unavailable.</div>
+    {% else %}
+    <div class="econ-panel">
+        {% if economy.fed %}
+        {% set f = economy.fed %}
+        <div class="econ-fed">
+            {% if f.status == "cut" %}<span class="move-cut">The Fed cut rates {{ -f.last_change_bp }}bp</span> to {{ f.range }}
+            {% elif f.status == "hiked" %}<span class="move-hike">The Fed raised rates {{ f.last_change_bp }}bp</span> to {{ f.range }}
+            {% else %}Fed funds rate: {{ f.range }}{% endif %}
+        </div>
+        <div class="econ-sub">
+            {% if f.last_change_label %}Last move: {{ 'cut' if f.last_change_bp < 0 else 'hike' }} of {{ f.last_change_bp|abs }}bp on {{ f.last_change_label }}{% endif %}
+            {% if economy.curve %} &middot; Yield curve (2s10s): <b>{{ economy.curve.shape }}</b> at {{ '%+.2f'|format(economy.curve.spread_2s10s) }}pt{% if economy.curve.chg_1m_bp is not none %}, {{ 'steepened' if economy.curve.chg_1m_bp > 0 else 'flattened' }} {{ economy.curve.chg_1m_bp|abs }}bp in a month{% endif %}{% endif %}
+        </div>
+        {% endif %}
+        <div class="econ-grid">
+            {% for r in economy.rates or [] %}
+            <div class="econ-stat"><div class="k">{{ r.name }}</div><div class="v">{{ '%.2f'|format(r.value) }}%</div><div class="n">1w {{ bp(r.chg_1w_bp) }} &middot; 1m {{ bp(r.chg_1m_bp) }}</div></div>
+            {% endfor %}
+            {% if economy.curve %}
+            <div class="econ-stat"><div class="k">10Y &minus; 3M</div><div class="v">{{ '%+.2f'|format(economy.curve.spread_3m10y) }}pt</div><div class="n">{{ 'inverted' if economy.curve.spread_3m10y < 0 else 'positive' }}</div></div>
+            {% endif %}
+            {% for m in economy.macro or [] %}
+            <div class="econ-stat"><div class="k">{{ m.name }}</div><div class="v">{{ m.value }}</div><div class="n">{{ m.note }}</div></div>
+            {% endfor %}
+        </div>
+        {% if economy.brief %}<div class="econ-brief">{{ economy.brief }}</div>{% endif %}
+    </div>
+    {% for article in economy.stories or [] %}
+    <div class="article">
+        <div class="article-text">
+            <h3><a href="{{ article.url }}" target="_blank">{{ article.headline }}</a></h3>
+            <div class="source">{{ article.source }}</div>
+            <div class="summary">{{ article.summary }}</div>
+            {{ vote(article, "economy") }}
+        </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+{%- endmacro %}
     <div class="container">
         <!-- Masthead -->
         <header class="masthead">
@@ -798,9 +925,13 @@
             <div class="date-line">
                 <span>Edition No. {{ edition_number }}</span>
                 <span>{{ edition_date }}</span>
-                <span>Curated by Claude</span>
+                <span>Curated by AI</span>
             </div>
         </header>
+
+        {% if llm_notice %}
+        <div class="notice">&#9888;&#65039; {{ llm_notice }}</div>
+        {% endif %}
 
         <!-- Market Ticker -->
         {% if markets %}
@@ -872,10 +1003,16 @@
             </h2>
             {% if world_news.status == "error" %}
                 <div class="section-error">This section is temporarily unavailable. {{ world_news.get("error", "") }}</div>
+                {{ economy_block() }}
             {% else %}
-                {% set current_theme = namespace(value="") %}
+                <div class="vote-hint">Tap &#128077;/&#128078; on any story: tomorrow's picks learn from it.</div>
+                {% set current_theme = namespace(value="", econ_done=false) %}
                 {% for article in world_news.articles %}
                     {% if article.theme is defined and article.theme != current_theme.value %}
+                        {% if not current_theme.econ_done and article.theme not in ["Tech & AI", "Business & Markets"] %}
+                            {{ economy_block() }}
+                            {% set current_theme.econ_done = true %}
+                        {% endif %}
                         {% set current_theme.value = article.theme %}
                         <div class="theme-label">{{ article.theme }}</div>
                     {% endif %}
@@ -883,17 +1020,21 @@
                     {% if loop.first and article.image_url %}
                         {# Hero treatment for first article with image #}
                         <div class="article-hero">
-                            <img class="article-hero-img" src="{{ article.image_url }}" alt="{{ article.headline }}" onerror="this.style.display='none'">
+                            <img class="article-hero-img" src="{{ article.image_url }}" alt="{{ article.headline|e }}" onerror="this.style.display='none'">
+                            {{ thread_badge(article) }}
                             <h3><a href="{{ article.url }}" target="_blank">{{ article.headline }}</a></h3>
                             <div class="source">{{ article.source }}</div>
                             <div class="summary">{{ article.summary }}</div>
+                            {{ vote(article, "world_news") }}
                         </div>
                     {% else %}
                         <div class="article">
                             <div class="article-text">
+                                {{ thread_badge(article) }}
                                 <h3><a href="{{ article.url }}" target="_blank">{{ article.headline }}</a></h3>
                                 <div class="source">{{ article.source }}</div>
                                 <div class="summary">{{ article.summary }}</div>
+                                {{ vote(article, "world_news") }}
                             </div>
                             {% if article.image_url %}
                                 <img class="article-thumb" src="{{ article.image_url }}" alt="" onerror="this.style.display='none'">
@@ -901,6 +1042,7 @@
                         </div>
                     {% endif %}
                 {% endfor %}
+                {% if not current_theme.econ_done %}{{ economy_block() }}{% endif %}
             {% endif %}
         </section>
 
@@ -1188,8 +1330,44 @@
 
         <!-- Footer -->
         <footer class="footer">
-            Generated on {{ generated_at }} &middot; Powered by Claude
+            Generated on {{ generated_at }} &middot; Powered by AI
         </footer>
     </div>
+
+    <script>
+    (function () {
+        var KEY = "dd-votes";
+        var saved = {};
+        try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+        document.querySelectorAll(".vote").forEach(function (box) {
+            var url = box.dataset.url;
+            var paint = function (v) {
+                box.querySelectorAll("button").forEach(function (b) {
+                    b.classList.toggle("on", String(v) === b.dataset.v);
+                });
+            };
+            if (saved[url]) paint(saved[url]);
+            box.addEventListener("click", function (ev) {
+                var btn = ev.target.closest("button");
+                if (!btn) return;
+                var v = Number(btn.dataset.v);
+                if (saved[url] === v) v = 0;  // tapping again clears the vote
+                fetch("/api/vote", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({
+                        url: url, vote: v, headline: box.dataset.headline,
+                        theme: box.dataset.theme, section: box.dataset.section, date: box.dataset.date
+                    })
+                }).then(function (r) {
+                    if (!r.ok) throw new Error(r.status);
+                    if (v) saved[url] = v; else delete saved[url];
+                    localStorage.setItem(KEY, JSON.stringify(saved));
+                    paint(v);
+                }).catch(function () { btn.textContent = "Couldn't save"; });
+            });
+        });
+    })();
+    </script>
 </body>
 </html>

@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from jinja2 import Environment, FileSystemLoader
 
 from config import OUTPUT_DIR, TEMPLATES_DIR, EDITION_TZ
-from sections import world_news, twitter_feed, product_hunt, market_data, ai_research, funding_rounds, yc_batch, india_startups, this_day
+from sections import economy, world_news, twitter_feed, product_hunt, market_data, ai_research, funding_rounds, yc_batch, india_startups, this_day
 from services import mongo_store, telegram_bot
 
 logging.basicConfig(
@@ -20,6 +20,7 @@ logger = logging.getLogger(__name__)
 
 SECTION_MAP = {
     "world_news": ("World News", world_news.fetch),
+    "economy": ("Economy", economy.fetch),
     "funding_rounds": ("Funding Rounds", funding_rounds.fetch),
     "yc_batch": ("YC Batch", yc_batch.fetch),
     "india_startups": ("India Startups", india_startups.fetch),
@@ -60,9 +61,26 @@ def render_html(context: dict) -> str:
     return template.render(**context)
 
 
+def llm_notice(sections: dict) -> str | None:
+    """One-line warning when the LLM failed and raw headlines were published."""
+    errors = [s.get("llm_error") for s in sections.values() if isinstance(s, dict) and s.get("fallback")]
+    if not errors:
+        return None
+    reason = (errors[0] or "unknown error")
+    if "credit balance" in reason or "insufficient_quota" in reason or "quota" in reason.lower():
+        reason = "the AI provider is out of credits"
+    else:
+        reason = reason[:120]
+    return f"AI curation failed ({reason}), so some stories are uncurated headlines today."
+
+
 def build_telegram_summary(sections: dict, edition_date: str, markets: dict | None = None) -> str:
     """Build a short Telegram summary message."""
     lines = [f"<b>The Daily Digest - {edition_date}</b>\n"]
+
+    notice = llm_notice(sections)
+    if notice:
+        lines.append(f"⚠️ {notice}\n")
 
     # Market ticker in Telegram
     if markets and markets.get("items"):
@@ -78,6 +96,20 @@ def build_telegram_summary(sections: dict, edition_date: str, markets: dict | No
         lines.append(f"<b>World News:</b> {count} curated stories")
     else:
         lines.append("<b>World News:</b> unavailable")
+
+    ec = sections.get("economy", {})
+    if ec.get("status") == "success" and (ec.get("fed") or ec.get("rates")):
+        parts = []
+        fed = ec.get("fed")
+        if fed:
+            verb = {"cut": "CUT", "hiked": "HIKED"}.get(fed["status"], "held")
+            parts.append(f"Fed {verb} {fed['range']}")
+        for r in ec.get("rates") or []:
+            if r["name"].startswith("10Y"):
+                parts.append(f"10Y {r['value']:.2f}%")
+        if ec.get("curve"):
+            parts.append(f"2s10s {ec['curve']['spread_2s10s']:+.2f} ({ec['curve']['shape'].split(' ')[0]})")
+        lines.append(f"<b>Economy:</b> {' · '.join(parts)}")
 
     tw = sections.get("twitter", {})
     if tw.get("status") == "success" and tw.get("tweet_count", 0) > 0:
@@ -142,6 +174,17 @@ def build_telegram_summary(sections: dict, edition_date: str, markets: dict | No
     return "\n".join(lines)
 
 
+def _claim_alert(date_str: str, no_mongo: bool) -> bool:
+    """True if this run should send today's failure alert (only the first does)."""
+    if no_mongo:
+        return True
+    try:
+        return mongo_store.claim_alert(date_str, "total_failure")
+    except Exception as e:
+        logger.warning("Could not check alert state, alerting anyway: %s", e)
+        return True
+
+
 def main():
     parser = argparse.ArgumentParser(description="Generate daily newspaper")
     parser.add_argument("--section", choices=list(SECTION_MAP.keys()), help="Run a single section only")
@@ -161,6 +204,7 @@ def main():
     # Check for existing edition. GitHub's scheduler can deliver a cron hours
     # late, so a run that arrives after the edition is already out should stand
     # down rather than burn API calls and send a duplicate Telegram.
+    existing = None
     if not args.no_mongo and not args.section:
         existing = mongo_store.get_edition_by_date(date_str)
         if existing:
@@ -169,7 +213,16 @@ def main():
                 1 for v in prior.values()
                 if isinstance(v, dict) and v.get("status") == "success"
             )
-            if args.skip_if_exists and prior_ok > 0:
+            prior_fallback = any(
+                isinstance(v, dict) and v.get("fallback") for v in prior.values()
+            )
+            if args.skip_if_exists and prior_ok > 0 and prior_fallback:
+                # Today went out with raw headlines because the LLM was down.
+                # Try again so the site upgrades if it has recovered, but the
+                # reader already has today's message: don't send another.
+                logger.warning("Edition for %s was a fallback edition. Retrying without Telegram.", date_str)
+                args.no_telegram = True
+            elif args.skip_if_exists and prior_ok > 0:
                 logger.info(
                     "Edition for %s already published (edition %s, %d/%d sections). Nothing to do.",
                     date_str, existing.get("edition_number", "?"), prior_ok, len(prior),
@@ -208,13 +261,22 @@ def main():
             sections[name] = run_section(name)
 
     # Get edition number
-    edition_number = mongo_store.get_next_edition_number() if not args.no_mongo else 0
+    # A rerun of today keeps today's number instead of minting a new one.
+    if args.no_mongo:
+        edition_number = 0
+    elif existing:
+        edition_number = existing.get("edition_number") or mongo_store.get_next_edition_number()
+    else:
+        edition_number = mongo_store.get_next_edition_number()
 
     # Render HTML
     context = {
         "edition_date": edition_date,
         "edition_number": edition_number,
         "world_news": sections.get("world_news", {}),
+        "economy": sections.get("economy", {}),
+        "date_str": date_str,
+        "llm_notice": llm_notice(sections),
         "twitter": sections.get("twitter", {}),
         "product_hunt": sections.get("product_hunt", {}),
         "ai_research": sections.get("ai_research", {}),
@@ -281,7 +343,9 @@ def main():
 
     # Send via Telegram
     if not args.no_telegram and not args.section:
-        if degraded:
+        if degraded and not _claim_alert(date_str, args.no_mongo):
+            logger.info("Failure alert already sent today; not sending another")
+        elif degraded:
             telegram_bot.send_summary(
                 f"<b>Daily Digest FAILED - {edition_date}</b>\n\n"
                 f"All {len(SECTION_MAP)} sections failed, so nothing was published.\n"

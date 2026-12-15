@@ -1,5 +1,7 @@
+import html
 import json
 import logging
+import re
 from dataclasses import dataclass, asdict
 from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
@@ -9,7 +11,7 @@ import requests
 
 from config import NEWS_BUCKETS, NEWS_API_KEY, MAX_ARTICLES_BEFORE_DEDUP, EDITION_TZ
 from services.llm_client import summarize
-from services.mongo_store import get_edition_by_date
+from services import mongo_store
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +36,10 @@ def _fetch_rss(feed_urls: list[str]) -> list[Article]:
     articles = []
     for feed_url in feed_urls:
         try:
-            feed = feedparser.parse(feed_url)
+            # feedparser has no timeout of its own; one hung server would
+            # otherwise stall the whole run until the job is killed.
+            resp = requests.get(feed_url, timeout=20, headers={"User-Agent": feedparser.USER_AGENT})
+            feed = feedparser.parse(resp.content)
             if not feed.entries:
                 logger.warning("DEAD FEED (0 entries): %s", feed_url)
                 continue
@@ -106,25 +111,108 @@ def _deduplicate(articles: list[Article]) -> list[Article]:
     return unique[:MAX_ARTICLES_BEFORE_DEDUP]
 
 
-def _previous_headlines() -> str:
-    """Yesterday's headlines, so today's edition doesn't repeat them."""
-    yesterday = (datetime.now(EDITION_TZ) - timedelta(days=1)).strftime("%Y-%m-%d")
+def _recent_stories(today: str) -> list[dict]:
+    """World-news items from the last few editions, newest first.
+
+    Each carries the edition date and any thread it was already part of, so a
+    new item that follows one of them can continue the same thread.
+    """
+    stories = []
     try:
-        prev_edition = get_edition_by_date(yesterday)
-        if prev_edition:
-            prev_articles = prev_edition.get("sections", {}).get("world_news", {}).get("articles", [])
-            headlines = [a.get("headline", "") for a in prev_articles]
-            if headlines:
-                return "\n\nAVOID repeating these stories from yesterday's edition:\n" + "\n".join(
-                    f"- {h}" for h in headlines
-                )
-    except Exception:
-        pass  # MongoDB unavailable, skip dedup
-    return ""
+        for ed in mongo_store.recent_editions_before(today, limit=3):
+            for a in ed.get("sections", {}).get("world_news", {}).get("articles", []):
+                if a.get("headline"):
+                    stories.append({
+                        "headline": a["headline"],
+                        "date": ed.get("date"),
+                        "thread": a.get("thread"),
+                    })
+    except Exception as e:
+        logger.warning("Could not load recent editions for threading: %s", e)
+    return stories
 
 
-def _curate_bucket(topic: str, quota: int, articles: list[Article], prev_headlines: str) -> list[dict]:
-    """Run one Claude call for a single topic bucket."""
+def _recent_stories_prompt(stories: list[dict]) -> str:
+    if not stories:
+        return ""
+    listing = "\n".join(f"P{i + 1} ({s['date']}): {s['headline']}" for i, s in enumerate(stories))
+    return f"""
+
+STORIES FROM RECENT EDITIONS:
+{listing}
+
+Do not pick a story that merely repeats one of these. But if there is a genuine
+NEW development in one of them (a decision, a reversal, new numbers, a deal
+closing), it is worth picking: set "follows" to that story's id (e.g. "P3") and
+"thread" to a 2-5 word label for the ongoing story (e.g. "OpenAI-Microsoft talks").
+The summary must say what is new today. Otherwise set both to null."""
+
+
+def _feedback_prompt(feedback: list[dict]) -> str:
+    liked = [f for f in feedback if f.get("vote") == 1][:15]
+    disliked = [f for f in feedback if f.get("vote") == -1][:15]
+    if not liked and not disliked:
+        return ""
+    parts = ["\n\nREADER FEEDBACK from recent editions (learn their taste; do not re-pick these exact stories):"]
+    if liked:
+        parts.append("They found these valuable:\n" + "\n".join(f"+ [{f.get('theme', '')}] {f['headline']}" for f in liked))
+    if disliked:
+        parts.append("They did NOT want these:\n" + "\n".join(f"- [{f.get('theme', '')}] {f['headline']}" for f in disliked))
+    parts.append("Prefer the kinds of stories, angles and depth they liked; avoid the kinds they disliked.")
+    return "\n".join(parts)
+
+
+def _attach_thread(item: dict, stories: list[dict], today: str) -> None:
+    """Turn the model's "follows" pointer into a thread badge with a day count."""
+    ref = str(item.pop("follows", "") or "").strip().upper().lstrip("P")
+    label = item.pop("thread", None)
+    if not ref.isdigit() or not (1 <= int(ref) <= len(stories)):
+        return
+    prev = stories[int(ref) - 1]
+    prev_thread = prev.get("thread") or {}
+    since = prev_thread.get("since") or prev.get("date")
+    name = prev_thread.get("name") or label or prev["headline"][:60]
+    try:
+        day = (datetime.strptime(today, "%Y-%m-%d") - datetime.strptime(since, "%Y-%m-%d")).days + 1
+    except (TypeError, ValueError):
+        return
+    item["thread"] = {"name": name, "since": since, "day": day}
+
+
+def _strip_html(text: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(text or ""))).strip()
+
+
+def _raw_bucket(topic: str, quota: int, articles: list[Article]) -> list[dict]:
+    """Uncurated fallback: the freshest headline from each source in turn.
+
+    Used when the LLM is down, so the paper still publishes real news instead
+    of going stale (the Nov 2026 credit outage left the site frozen for weeks).
+    """
+    by_source: dict[str, list[Article]] = {}
+    for a in articles:
+        by_source.setdefault(a.source, []).append(a)
+    picked: list[Article] = []
+    queues = list(by_source.values())
+    while len(picked) < quota and any(queues):
+        for q in queues:
+            if q and len(picked) < quota:
+                picked.append(q.pop(0))
+    return [
+        {
+            "headline": a.title,
+            "summary": _strip_html(a.summary)[:240],
+            "source": a.source,
+            "url": a.url,
+            "theme": topic,
+            "raw": True,
+        }
+        for a in picked
+    ]
+
+
+def _curate_bucket(topic: str, quota: int, articles: list[Article], context_prompt: str) -> list[dict]:
+    """Run one LLM call for a single topic bucket."""
     articles_text = "\n\n".join(
         f"Title: {a.title}\nSource: {a.source}\nURL: {a.url}\nSummary: {a.summary}"
         for a in articles
@@ -138,9 +226,11 @@ For each item provide:
 - summary (2 sentences max; the second sentence should say why it matters)
 - source (original publication name)
 - url (original article link)
-{prev_headlines}
+- follows (id of a recent story this develops, or null)
+- thread (short label for that ongoing story, or null)
+{context_prompt}
 
-Return ONLY a valid JSON array of objects with keys: headline, summary, source, url."""
+Return ONLY a valid JSON array of objects with keys: headline, summary, source, url, follows, thread."""
 
     response = summarize(system_prompt, articles_text)
 
@@ -159,8 +249,17 @@ Return ONLY a valid JSON array of objects with keys: headline, summary, source, 
 
 def fetch() -> dict:
     """Fetch and curate world news, with guaranteed slots per topic bucket."""
-    prev_headlines = _previous_headlines()
+    today = datetime.now(EDITION_TZ).strftime("%Y-%m-%d")
+    stories = _recent_stories(today)
+    try:
+        feedback = mongo_store.get_recent_feedback()
+    except Exception as e:
+        logger.warning("Could not load reader feedback: %s", e)
+        feedback = []
+    context_prompt = _recent_stories_prompt(stories) + _feedback_prompt(feedback)
     newsapi_articles = _fetch_newsapi()
+    llm_error: str | None = None
+    api_down: str | None = None
 
     curated: list[dict] = []
     image_map: dict[str, str] = {}
@@ -179,7 +278,21 @@ def fetch() -> dict:
                 continue
 
             image_map.update({a.url: a.image_url for a in deduped if a.image_url})
-            curated.extend(_curate_bucket(topic, cfg["quota"], deduped, prev_headlines))
+            try:
+                if api_down:
+                    raise RuntimeError(api_down)  # don't hammer a dead API per bucket
+                picked = _curate_bucket(topic, cfg["quota"], deduped, context_prompt)
+                for item in picked:
+                    _attach_thread(item, stories, today)
+            except Exception as e:
+                # LLM down or returned junk: publish raw headlines rather than
+                # nothing, and flag the edition so the reader knows why.
+                logger.error("Curation failed for %s, using raw headlines: %s", topic, e)
+                llm_error = llm_error or str(e)
+                if getattr(e, "status_code", None) is not None:
+                    api_down = str(e)  # billing/auth/etc: every later call fails too
+                picked = _raw_bucket(topic, cfg["quota"], deduped)
+            curated.extend(picked)
         except Exception as e:
             # One bad bucket shouldn't cost the whole section.
             logger.error("Bucket %s failed: %s", topic, e)
@@ -208,4 +321,6 @@ def fetch() -> dict:
         "article_count": len(unique),
         "articles": unique,
         "failed_buckets": failed_buckets,
+        "fallback": bool(llm_error),
+        "llm_error": llm_error,
     }

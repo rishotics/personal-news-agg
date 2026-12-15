@@ -4,7 +4,8 @@ Daily newspaper-style aggregator with 7 sections, delivered as styled HTML + Tel
 Hosted at news.rishotics.com (Vercel), generated daily at 6 AM IST via EC2 cron.
 
 ## Sections
-1. **World News** - Business, tech, AI, economics, politics from RSS feeds + optional NewsAPI
+1. **World News** - Ordered Tech & AI, Business & Markets, [Economy], Top Stories, Politics & Geopolitics. Items continue "developing" threads from recent editions and learn from reader 👍/👎 votes
+1b. **Economy** (`sections/economy.py`) - Fed rate/last move, Treasury yields, 2s10s & 3m10y curve, CPI/core PCE/jobs computed from FRED (keyless CSV), plus an LLM brief and 4 macro stories. Rendered inside World News after Business & Markets
 2. **Funding Rounds** - 5-8 notable AI/crypto/fintech funding rounds from TechCrunch, Crunchbase, The Block, CoinDesk
 3. **YC Batch** - 5-8 interesting companies from the latest Y Combinator batch (via Claude web search)
 4. **India Startups** - 5-8 items covering Indian startup deals, policy/regulatory updates, and notable launches
@@ -15,7 +16,7 @@ Hosted at news.rishotics.com (Vercel), generated daily at 6 AM IST via EC2 cron.
 
 ## Tech Stack
 - Python 3.11+
-- Anthropic SDK (Claude claude-sonnet-4-20250514 for summarization)
+- LLM via `services/llm_client.py`: OpenAI (gpt-5.5, Responses API + web search) by default; `LLM_PROVIDER=anthropic` switches to Claude
 - MongoDB (edition storage)
 - Telegram Bot API (delivery)
 - Jinja2 (HTML templating)
@@ -24,7 +25,8 @@ Hosted at news.rishotics.com (Vercel), generated daily at 6 AM IST via EC2 cron.
 - `main.py` - Orchestrator, run with `python main.py`
 - `config.py` - All configuration, loads .env
 - `sections/` - One module per newspaper section
-- `services/` - Shared services (claude_client, telegram_bot, mongo_store)
+- `services/` - Shared services (llm_client, telegram_bot, mongo_store)
+- `api/vote.py` - Vercel function: POST /api/vote stores 👍/👎 in Mongo `feedback` (needs MONGODB_URI in Vercel env)
 - `templates/newspaper.html` - Jinja2 HTML template
 - `output/` - Generated HTML files (gitignored except index.html)
 - `deploy/` - EC2 setup scripts
@@ -37,7 +39,8 @@ python main.py --section world_news  # single section test
 ```
 
 ## Environment Variables (.env)
-- `ANTHROPIC_API_KEY` - Claude API access
+- `OPENAI_API_KEY` - OpenAI access (default provider; locally in `.env.local`)
+- `ANTHROPIC_API_KEY` - Claude API access (when `LLM_PROVIDER=anthropic`)
 - `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` - Telegram delivery
 - `MONGODB_URI` - MongoDB connection string
 - `X_BEARER_TOKEN` - Twitter/X API bearer token
@@ -45,6 +48,7 @@ python main.py --section world_news  # single section test
 
 ## Design Principles
 - Each section fails independently (graceful degradation)
+- If the LLM is down, World News publishes raw headlines and Economy publishes its data panel, with a banner; later runs that day retry silently. Total-failure Telegram alerts go out at most once per day (Mongo `alerts`)
 - ~7 Claude API calls per run (one per section, market data has none)
 - Twitter uses search/recent with `from:` operators; falls back to tech news RSS when credits depleted
 - Product Hunt sourced from RSS feed (no API key needed)

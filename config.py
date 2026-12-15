@@ -93,6 +93,20 @@ NEWS_BUCKETS = {
     },
 }
 
+# Economy section: hard data comes from FRED (sections/economy.py); these
+# feeds supply the stories. Verified returning entries Dec 2026.
+ECONOMY_FEEDS = [
+    "https://www.federalreserve.gov/feeds/press_all.xml",
+    "https://www.economist.com/finance-and-economics/rss.xml",
+    "https://www.cnbc.com/id/20910258/device/rss/rss.html",
+    "https://news.google.com/rss/search?q=when:48h+site:reuters.com+economy&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=when:48h+federal+reserve+OR+treasury+yields+OR+inflation&hl=en-US&gl=US&ceid=US:en",
+    "https://www.rbi.org.in/pressreleases_rss.xml",
+    "https://www.livemint.com/rss/economy",
+    "https://economictimes.indiatimes.com/news/economy/rssfeeds/1373380680.cms",
+]
+ECONOMY_STORY_COUNT = 4
+
 # Flat list retained for any consumer that just wants every world-news feed.
 RSS_FEEDS = [url for b in NEWS_BUCKETS.values() for url in b["feeds"]]
 
