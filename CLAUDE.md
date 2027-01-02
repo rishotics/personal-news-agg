@@ -27,7 +27,7 @@ Hosted at news.rishotics.com (Vercel), generated daily at 6 AM IST via EC2 cron.
 - `config.py` - All configuration, loads .env
 - `sections/` - One module per newspaper section
 - `services/` - Shared services (llm_client, telegram_bot, mongo_store)
-- `api/vote.py` - Vercel function: POST /api/vote stores 👍/👎 in Mongo `feedback` (needs MONGODB_URI in Vercel env)
+- `api/vote.py` - Vercel function: POST /api/vote stores 👍/👎 in Mongo `feedback` (needs MONGODB_URI in Vercel env); `{read: true}` records click-throughs, which World News curation also learns from
 - `templates/newspaper.html` - Jinja2 HTML template. Client-side only (localStorage): sticky section nav + reading progress, ✓ on opened stories, visit streak, quiz scores, dark mode (d), j/k section jumps
 - `output/` - Generated HTML files (gitignored except index.html)
 - `deploy/` - EC2 setup scripts

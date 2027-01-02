@@ -62,12 +62,22 @@ You get every item in today's edition, each with an id like S12. Return JSON onl
   ],
   "quiz": [
     {"id": "S3", "q": "A question answerable from that item", "options": ["A", "B", "C", "D"], "answer": 0, "explain": "One sentence with the answer's context"}
-  ]
+  ],
+  "number": {"id": "S7", "value": "4.88%", "label": "Short caption (max 12 words) saying what the number is and why it's striking"},
+  "explainer": {
+    "id": "S5",
+    "title": "A plain, curious headline, like a question the reader would ask",
+    "paragraphs": ["3 or 4 short paragraphs, ~250 words total"],
+    "takeaway": "One sentence: what to remember or watch next",
+    "disagreement": "One or two sentences giving the strongest opposing or skeptical view"
+  }
 }
 
 Rules:
 - "top": exactly 5 items, most important first. Mix sections: at most 3 from World News; include the economy or markets if something moved.
 - "quiz": exactly 3 questions, each about a different item, and at least one NOT among the top 5, so reading further pays off. Questions test a specific fact (a number, a company, a country, a decision), never opinion. 4 short options, one clearly right. Vary the position of the right answer.
+- "number": the single most striking figure in today's items (money raised, a rate, a percentage, a count). It must appear in that item.
+- "explainer": pick the ONE item (business, economy, markets or tech strategy preferred) most worth understanding deeply, and explain it the way Finshots does: start from the news, then the mechanism (how it works, who gains, who loses, why now), in friendly plain English with no jargon left unexplained. You may add widely known background context, but no new facts about the event itself.
 - Use only facts present in the items. Never invent."""
 
 
@@ -84,7 +94,7 @@ def build(sections: dict, markets: list | None = None) -> dict:
         market_line = "Markets: " + ", ".join(
             f"{m['name']} {'+' if m['change_pct'] >= 0 else ''}{m['change_pct']}%" for m in markets
         ) + "\n\n"
-    text = summarize(SYSTEM_PROMPT, market_line + "\n".join(lines), max_tokens=3000).strip()
+    text = summarize(SYSTEM_PROMPT, market_line + "\n".join(lines), max_tokens=5000).strip()
     data = json.loads(text[text.find("{"): text.rfind("}") + 1])
 
     def item(ref: str):
@@ -108,7 +118,22 @@ def build(sections: dict, markets: list | None = None) -> dict:
             quiz.append({"q": q["q"], "options": opts, "answer": ans,
                          "explain": str(q.get("explain", "")), "url": it["url"], "title": it["title"]})
 
+    number = None
+    nd = data.get("number") or {}
+    if item(nd.get("id")) and nd.get("value"):
+        it = item(nd["id"])
+        number = {"value": str(nd["value"])[:24], "label": str(nd.get("label", "")), "url": it["url"]}
+    explainer = None
+    ex = data.get("explainer") or {}
+    paras = [str(p).strip() for p in (ex.get("paragraphs") or []) if str(p).strip()]
+    if item(ex.get("id")) and ex.get("title") and paras:
+        it = item(ex["id"])
+        explainer = {"title": str(ex["title"]), "paragraphs": paras[:5], "takeaway": str(ex.get("takeaway", "")),
+                     "disagreement": str(ex.get("disagreement", "")), "url": it["url"],
+                     "source_title": it["title"], "label": SECTION_LABELS[it["section"]]}
+
     if not top:
         raise ValueError("briefing came back empty")
     logger.info("Briefing: %d top items, %d quiz questions", len(top), len(quiz))
-    return {"one_liner": str(data.get("one_liner", "")).strip(), "top": top[:5], "quiz": quiz[:3]}
+    return {"one_liner": str(data.get("one_liner", "")).strip(), "top": top[:5], "quiz": quiz[:3],
+            "number": number, "explainer": explainer}

@@ -126,6 +126,13 @@ def build_telegram_summary(sections: dict, edition_date: str, markets: dict | No
             for a in arts[:5]:
                 lines.append(f'• <a href="{esc(a.get("url", ""), quote=True)}">{esc(a.get("headline", ""))}</a>')
 
+    num = brief.get("number")
+    if num:
+        lines.append(f"\n🔢 <b>{esc(num['value'])}</b> · {esc(num['label'])}")
+    ex = brief.get("explainer")
+    if ex:
+        lines.append(f'💡 <b>Explainer:</b> <a href="{site}/#sec-explainer">{esc(ex["title"])}</a>')
+
     fr = sections.get("funding_rounds", {})
     early = fr.get("early_stage") or []
     if early:

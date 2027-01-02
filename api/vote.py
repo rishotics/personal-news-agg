@@ -4,7 +4,9 @@ The next morning's curation reads these (mongo_store.get_recent_feedback) and
 tells the editor prompt what the reader liked and didn't.
 
 Body: {"url", "vote": 1 | -1 | 0, "headline", "theme", "section", "date"}
-vote 0 clears an earlier vote.
+vote 0 clears an earlier vote. {"url", "read": true, ...} instead records that
+the reader clicked through: the quiet signal that matters most, since most
+stories never get a vote.
 """
 import json
 import os
@@ -45,26 +47,25 @@ class handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(length))
             url = _clip(data.get("url"), 1000)
             vote = data.get("vote")
-            if not url.startswith(("http://", "https://")) or vote not in (1, -1, 0):
-                return self._reply(400, {"error": "need url and vote in 1, -1, 0"})
+            is_read = data.get("read") is True
+            if not url.startswith(("http://", "https://")) or (not is_read and vote not in (1, -1, 0)):
+                return self._reply(400, {"error": "need url and vote in 1, -1, 0, or read: true"})
 
+            now = datetime.now(timezone.utc)
+            meta = {
+                "url": url,
+                "headline": _clip(data.get("headline"), 300),
+                "theme": _clip(data.get("theme"), 60),
+                "section": _clip(data.get("section"), 40),
+                "edition_date": _clip(data.get("date"), 10),
+            }
             coll = _feedback()
-            if vote == 0:
-                coll.delete_one({"url": url})
+            if is_read:
+                coll.update_one({"url": url}, {"$set": {**meta, "opened_at": now}}, upsert=True)
+            elif vote == 0:
+                coll.update_one({"url": url}, {"$unset": {"vote": "", "voted_at": ""}})
             else:
-                coll.update_one(
-                    {"url": url},
-                    {"$set": {
-                        "url": url,
-                        "vote": vote,
-                        "headline": _clip(data.get("headline"), 300),
-                        "theme": _clip(data.get("theme"), 60),
-                        "section": _clip(data.get("section"), 40),
-                        "edition_date": _clip(data.get("date"), 10),
-                        "voted_at": datetime.now(timezone.utc),
-                    }},
-                    upsert=True,
-                )
+                coll.update_one({"url": url}, {"$set": {**meta, "vote": vote, "voted_at": now}}, upsert=True)
             return self._reply(200, {"ok": True})
         except (ValueError, json.JSONDecodeError):
             return self._reply(400, {"error": "invalid json"})

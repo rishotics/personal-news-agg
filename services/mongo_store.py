@@ -24,6 +24,7 @@ _featured_funding.create_index("featured_at", expireAfterSeconds=14 * 24 * 3600)
 _alerts.create_index([("date", 1), ("kind", 1)], unique=True)
 _feedback.create_index("url", unique=True)
 _feedback.create_index([("voted_at", DESCENDING)])
+_feedback.create_index([("opened_at", DESCENDING)])
 
 
 def _normalize_company(name: str) -> str:
@@ -92,13 +93,21 @@ def recent_editions_before(date_str: str, limit: int = 3) -> list[dict]:
 
 
 def get_recent_feedback(days: int = 45, limit: int = 40) -> list[dict]:
-    """Thumbs up/down the reader gave on the site (written by api/vote.py)."""
+    """Votes and click-throughs from the site (written by api/vote.py).
+
+    Each record has "vote" (1/-1) if voted and "opened" True if clicked through.
+    """
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
-    cursor = _feedback.find(
-        {"voted_at": {"$gte": cutoff}, "vote": {"$in": [1, -1]}},
-        {"_id": 0, "headline": 1, "theme": 1, "section": 1, "vote": 1},
-    ).sort("voted_at", DESCENDING).limit(limit)
-    return list(cursor)
+    proj = {"_id": 0, "headline": 1, "theme": 1, "section": 1, "vote": 1}
+    votes = list(_feedback.find(
+        {"voted_at": {"$gte": cutoff}, "vote": {"$in": [1, -1]}}, proj,
+    ).sort("voted_at", DESCENDING).limit(limit))
+    opened = list(_feedback.find(
+        {"opened_at": {"$gte": cutoff}, "vote": {"$exists": False}}, proj,
+    ).sort("opened_at", DESCENDING).limit(limit))
+    for o in opened:
+        o["opened"] = True
+    return votes + opened
 
 
 def claim_alert(date_str: str, kind: str) -> bool:

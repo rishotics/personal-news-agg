@@ -151,13 +151,16 @@ The summary must say what is new today. Otherwise set both to null."""
 def _feedback_prompt(feedback: list[dict]) -> str:
     liked = [f for f in feedback if f.get("vote") == 1][:15]
     disliked = [f for f in feedback if f.get("vote") == -1][:15]
-    if not liked and not disliked:
+    opened = [f for f in feedback if f.get("opened") and f.get("headline")][:20]
+    if not liked and not disliked and not opened:
         return ""
     parts = ["\n\nREADER FEEDBACK from recent editions (learn their taste; do not re-pick these exact stories):"]
     if liked:
         parts.append("They found these valuable:\n" + "\n".join(f"+ [{f.get('theme', '')}] {f['headline']}" for f in liked))
     if disliked:
         parts.append("They did NOT want these:\n" + "\n".join(f"- [{f.get('theme', '')}] {f['headline']}" for f in disliked))
+    if opened:
+        parts.append("They clicked through to read these (a real interest signal, weaker than a like):\n" + "\n".join(f"* [{f.get('theme', '')}] {f['headline']}" for f in opened))
     parts.append("Prefer the kinds of stories, angles and depth they liked; avoid the kinds they disliked.")
     return "\n".join(parts)
 
