@@ -2,6 +2,7 @@
 """Personal News Aggregator - generates a daily newspaper and delivers via Telegram."""
 
 import argparse
+import html as html_lib
 import logging
 import sys
 from datetime import datetime, timezone
@@ -9,7 +10,7 @@ from datetime import datetime, timezone
 from jinja2 import Environment, FileSystemLoader
 
 from config import OUTPUT_DIR, TEMPLATES_DIR, EDITION_TZ
-from sections import economy, world_news, twitter_feed, product_hunt, market_data, ai_research, funding_rounds, yc_batch, india_startups, this_day
+from sections import briefing, economy, world_news, twitter_feed, product_hunt, market_data, ai_research, funding_rounds, yc_batch, india_startups, this_day
 from services import mongo_store, telegram_bot
 
 logging.basicConfig(
@@ -74,28 +75,27 @@ def llm_notice(sections: dict) -> str | None:
     return f"AI curation failed ({reason}), so some stories are uncurated headlines today."
 
 
-def build_telegram_summary(sections: dict, edition_date: str, markets: dict | None = None) -> str:
-    """Build a short Telegram summary message."""
-    lines = [f"<b>The Daily Digest - {edition_date}</b>\n"]
+def build_telegram_summary(sections: dict, edition_date: str, markets: dict | None = None,
+                           brief: dict | None = None) -> str:
+    """The morning message: real stories you can read in 30 seconds, not counts."""
+    esc = html_lib.escape
+    site = "https://news.rishotics.com"
+    brief = brief or {}
+    lines = [f"<b>The Daily Digest · {edition_date}</b>"]
+    if brief.get("one_liner"):
+        lines.append(f"<i>{esc(brief['one_liner'])}</i>")
+    lines.append("")
 
     notice = llm_notice(sections)
     if notice:
-        lines.append(f"⚠️ {notice}\n")
+        lines.append(f"⚠️ {esc(notice)}\n")
 
-    # Market ticker in Telegram
     if markets and markets.get("items"):
-        ticker_parts = []
-        for m in markets["items"]:
-            arrow = "+" if m["change_pct"] >= 0 else ""
-            ticker_parts.append(f"{m['name']} {arrow}{m['change_pct']}%")
-        lines.append(f"<b>Markets:</b> {' | '.join(ticker_parts[:6])}\n")
-
-    wn = sections.get("world_news", {})
-    if wn.get("status") == "success":
-        count = wn.get("article_count", 0)
-        lines.append(f"<b>World News:</b> {count} curated stories")
-    else:
-        lines.append("<b>World News:</b> unavailable")
+        parts = []
+        for m in markets["items"][:6]:
+            arrow = "▲" if m["change_pct"] >= 0 else "▼"
+            parts.append(f"{esc(m['name'])} {arrow}{abs(m['change_pct'])}%")
+        lines.append("📈 " + " · ".join(parts))
 
     ec = sections.get("economy", {})
     if ec.get("status") == "success" and (ec.get("fed") or ec.get("rates")):
@@ -109,69 +109,44 @@ def build_telegram_summary(sections: dict, edition_date: str, markets: dict | No
                 parts.append(f"10Y {r['value']:.2f}%")
         if ec.get("curve"):
             parts.append(f"2s10s {ec['curve']['spread_2s10s']:+.2f} ({ec['curve']['shape'].split(' ')[0]})")
-        lines.append(f"<b>Economy:</b> {' · '.join(parts)}")
+        lines.append("🏦 " + " · ".join(esc(p) for p in parts))
 
-    tw = sections.get("twitter", {})
-    if tw.get("status") == "success" and tw.get("tweet_count", 0) > 0:
-        count = tw.get("tweet_count", 0)
-        lines.append(f"<b>Twitter:</b> {count} tweets analyzed")
+    top = brief.get("top") or []
+    if top:
+        lines.append("\n<b>Today in 5 minutes</b>")
+        for i, t in enumerate(top, 1):
+            lines.append(f'{i}. <a href="{esc(t["url"], quote=True)}">{esc(t["title"])}</a>')
+            if t.get("why"):
+                lines.append(f"   <i>{esc(t['why'])}</i>")
     else:
-        lines.append("<b>Twitter:</b> unavailable")
-
-    ph = sections.get("product_hunt", {})
-    if ph.get("products"):
-        names = ", ".join(p.get("name", "?") for p in ph["products"][:3])
-        lines.append(f"<b>Product Hunt:</b> {names}...")
-    else:
-        lines.append("<b>Product Hunt:</b> unavailable")
+        # No briefing: fall back to the first few curated headlines.
+        arts = (sections.get("world_news") or {}).get("articles") or []
+        if arts:
+            lines.append("\n<b>Top stories</b>")
+            for a in arts[:5]:
+                lines.append(f'• <a href="{esc(a.get("url", ""), quote=True)}">{esc(a.get("headline", ""))}</a>')
 
     fr = sections.get("funding_rounds", {})
     early = fr.get("early_stage") or []
-    signal = fr.get("later_stage_signal") or []
-    if early or signal:
-        parts = []
-        if early:
-            top = early[0]
-            parts.append(f"top: {top.get('company', '')} ({top.get('round_type', '')} {top.get('amount', '')})")
-        lines.append(f"<b>Funding:</b> {len(early)} early-stage, {len(signal)} signal — {' / '.join(parts) if parts else ''}")
-    else:
-        lines.append("<b>Funding:</b> unavailable")
-
-    yc = sections.get("yc_batch", {})
-    if yc.get("companies"):
-        lines.append(f"<b>YC {yc.get('batch', '')}:</b> {yc.get('company_count', 0)} picks")
-    else:
-        lines.append("<b>YC Batch:</b> unavailable")
-
-    india = sections.get("india_startups", {})
-    if india.get("items"):
-        bd = india.get("breakdown", {})
-        parts = [f"{v} {k}s" for k, v in bd.items()]
-        lines.append(f"<b>India:</b> {', '.join(parts)}")
-    else:
-        lines.append("<b>India:</b> unavailable")
+    if early:
+        t = early[0]
+        lines.append(f"\n💰 <b>Deal:</b> {esc(t.get('company', ''))} · {esc(t.get('round_type', ''))} {esc(t.get('amount', ''))}")
 
     ar = sections.get("ai_research", {})
     if ar.get("papers"):
-        paper = ar["papers"][0]
-        lines.append(f"<b>Paper of the Day:</b> {paper.get('title', '')[:70]}")
-        for point in paper.get("why_points", [])[:5]:
-            lines.append(f"  • {point}")
-    else:
-        lines.append("<b>Paper of the Day:</b> unavailable")
+        lines.append(f"🔬 <b>Paper:</b> {esc(ar['papers'][0].get('title', '')[:90])}")
 
     td = sections.get("this_day", {})
-    if td.get("story"):
-        lines.append(f"\n<b>This Day — {td.get('occasion', '')}</b>")
-        for line in td["story"]:
-            lines.append(f"  {line}")
     if td.get("history"):
-        lines.append("\n<b>On This Day in History</b>")
-        for h in td["history"]:
-            lines.append(f"  • <b>{h.get('year', '')}</b> — {h.get('event', '')}")
+        h = td["history"][0]
+        lines.append(f"📜 <b>On this day, {esc(str(h.get('year', '')))}:</b> {esc(h.get('event', ''))}")
 
-    lines.append('\n<a href="https://news.rishotics.com">Read full edition</a>')
-    return "\n".join(lines)
+    if brief.get("quiz"):
+        lines.append(f"\n🧠 {len(brief['quiz'])} quiz questions are waiting at the bottom of today's paper.")
+
+    lines.append(f'\n<a href="{site}">Read the full edition →</a>')
+    msg = "\n".join(lines)
+    return msg if len(msg) <= 4000 else msg[:3990].rsplit("\n", 1)[0]
 
 
 def _claim_alert(date_str: str, no_mongo: bool) -> bool:
@@ -260,6 +235,14 @@ def main():
         for name in SECTION_MAP:
             sections[name] = run_section(name)
 
+    # Front page: top 5 + quiz, built from what the sections produced.
+    brief = {}
+    if not args.section:
+        try:
+            brief = briefing.build(sections, markets.get("items"))
+        except Exception as e:
+            logger.warning("Briefing failed (paper publishes without it): %s", e)
+
     # Get edition number
     # A rerun of today keeps today's number instead of minting a new one.
     if args.no_mongo:
@@ -276,6 +259,7 @@ def main():
         "world_news": sections.get("world_news", {}),
         "economy": sections.get("economy", {}),
         "date_str": date_str,
+        "briefing": brief,
         "llm_notice": llm_notice(sections),
         "twitter": sections.get("twitter", {}),
         "product_hunt": sections.get("product_hunt", {}),
@@ -327,6 +311,7 @@ def main():
             "edition_number": edition_number,
             "date": date_str,
             "sections": sections,
+            "briefing": brief,
             "html_path": str(html_path),
             "telegram_sent": False,
         }
@@ -353,7 +338,7 @@ def main():
             )
             logger.info("Sent failure alert to Telegram")
         else:
-            summary = build_telegram_summary(sections, edition_date, markets)
+            summary = build_telegram_summary(sections, edition_date, markets, brief)
             telegram_bot.send_summary(summary)
             telegram_bot.send_html_file(html_path, caption=f"Daily Digest - {edition_date}")
             logger.info("Sent to Telegram")
