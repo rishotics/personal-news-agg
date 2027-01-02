@@ -829,6 +829,37 @@
             margin-top: 2px;
         }
 
+        .thisday-figure {
+            float: right;
+            width: 190px;
+            margin: 4px 0 10px 18px;
+        }
+        .thisday-figure img {
+            width: 100%;
+            max-height: 240px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #f2e2c9;
+            display: block;
+        }
+        .img-credit { font-size: 10px; color: #aaa; margin-top: 3px; text-align: right; }
+        .img-credit a { color: #aaa; }
+        .thisday-block::after { content: ""; display: block; clear: both; }
+        .history-content { flex: 1; }
+        .history-thumb {
+            width: 84px;
+            height: 84px;
+            object-fit: cover;
+            border-radius: 6px;
+            flex-shrink: 0;
+            border: 1px solid #e8e0d0;
+        }
+        @media (max-width: 640px) {
+            .thisday-figure { float: none; width: 100%; margin: 0 0 12px; }
+            .thisday-figure img { max-height: 220px; }
+            .history-thumb { width: 64px; height: 64px; }
+        }
+
         /* ── Error ── */
         .section-error {
             padding: 16px 20px;
@@ -1304,6 +1335,12 @@
                     <div class="thisday-panchang">{{ this_day.panchang }}</div>
                     {% endif %}
                     <div class="thisday-story">
+                        {% if this_day.story_image %}
+                        <figure class="thisday-figure">
+                            <a href="{{ this_day.story_image.page }}" target="_blank"><img src="{{ this_day.story_image.src }}" alt="{{ (this_day.story_image.title or '')|e }}" loading="lazy" onerror="this.closest('figure').style.display='none'"></a>
+                            <figcaption class="img-credit"><a href="{{ this_day.story_image.page }}" target="_blank">{{ this_day.story_image.title }} · Wikipedia</a></figcaption>
+                        </figure>
+                        {% endif %}
                         {% for line in this_day.story %}<p>{{ line }}</p>{% endfor %}
                     </div>
                 </div>
@@ -1318,6 +1355,9 @@
                             <div class="history-event">{{ h.event }}</div>
                             {% if h.why %}<div class="history-why">{{ h.why }}</div>{% endif %}
                         </div>
+                        {% if h.image %}
+                        <a href="{{ h.image.page }}" target="_blank" title="{{ (h.image.title or '')|e }} · Wikipedia"><img class="history-thumb" src="{{ h.image.src }}" alt="{{ (h.image.title or '')|e }}" loading="lazy" onerror="this.style.display='none'"></a>
+                        {% endif %}
                     </div>
                     {% endfor %}
                 </div>

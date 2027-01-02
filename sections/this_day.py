@@ -1,11 +1,61 @@
 import json
 import logging
 from datetime import datetime
+from urllib.parse import quote
+
+import requests
 
 from config import EDITION_TZ
 from services.llm_client import search_and_summarize
 
 logger = logging.getLogger(__name__)
+
+_WIKI_HEADERS = {"User-Agent": "personal-news-digest/1.0 (daily newspaper thumbnails)"}
+
+
+def _wiki_image(title: str | None, fallback_query: str | None = None) -> dict | None:
+    """Lead image of an English Wikipedia article, or of the best search hit.
+
+    Real, attributable images beat generated ones for history and tradition:
+    the reader sees the actual painting, photo or map, and can click through.
+    """
+    def from_summary(t: str) -> dict | None:
+        r = requests.get(
+            "https://en.wikipedia.org/api/rest_v1/page/summary/" + quote(t.replace(" ", "_"), safe=""),
+            headers=_WIKI_HEADERS, timeout=10,
+        )
+        if not r.ok:
+            return None
+        d = r.json()
+        thumb = (d.get("thumbnail") or {}).get("source")
+        if not thumb:
+            return None
+        return {"src": thumb, "page": (d.get("content_urls") or {}).get("desktop", {}).get("page"), "title": d.get("title")}
+
+    def from_search(q: str) -> dict | None:
+        r = requests.get(
+            "https://en.wikipedia.org/w/api.php",
+            params={
+                "action": "query", "format": "json", "generator": "search", "gsrsearch": q,
+                "gsrlimit": 3, "prop": "pageimages|info", "piprop": "thumbnail",
+                "pithumbsize": 400, "inprop": "url",
+            },
+            headers=_WIKI_HEADERS, timeout=10,
+        )
+        pages = sorted((r.json().get("query") or {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
+        for pg in pages:
+            if pg.get("thumbnail"):
+                return {"src": pg["thumbnail"]["source"], "page": pg.get("fullurl"), "title": pg.get("title")}
+        return None
+
+    for attempt in (lambda: title and from_summary(title), lambda: fallback_query and from_search(fallback_query)):
+        try:
+            img = attempt()
+            if img:
+                return img
+        except Exception as e:
+            logger.warning("Wikipedia image lookup failed (%s / %s): %s", title, fallback_query, e)
+    return None
 
 
 def _parse_json_object(response: str) -> dict:
@@ -49,7 +99,8 @@ Return ONLY a valid JSON object, no markdown or code fences, with keys:
 - "hindu_occasion": short name of the day, e.g. "Shravana Purnima" or "Krishna Paksha Ekadashi"
 - "hindu_panchang": one short line with tithi, paksha, and Hindu month
 - "hindu_story": array of 5 or 6 strings, one sentence each
-- "history": array of exactly 3 objects with keys "year", "event", "why"
+- "hindu_wiki": the exact title of the English Wikipedia article that best illustrates the story's central figure or observance (e.g. "Yama", "Nachiketa", "Ekadashi")
+- "history": array of exactly 3 objects with keys "year", "event", "why", "wiki" (exact English Wikipedia article title for that event, e.g. "Fall of Granada", "Luna 1")
 """
 
     query = f"""For today, {date_long}:
@@ -76,6 +127,10 @@ Then write the column as specified."""
     if len(history) < 3:
         logger.warning("This Day: only %d history events", len(history))
 
+    story_image = _wiki_image(data.get("hindu_wiki"), data.get("hindu_occasion")) if story else None
+    for h in history[:3]:
+        h["image"] = _wiki_image(h.get("wiki"), f"{h.get('year', '')} {h.get('event', '')}"[:200])
+
     logger.info(
         "This Day: %s (%d story lines, %d events)",
         data.get("hindu_occasion", "?"), len(story), len(history),
@@ -86,5 +141,6 @@ Then write the column as specified."""
         "occasion": data.get("hindu_occasion", ""),
         "panchang": data.get("hindu_panchang", ""),
         "story": story[:6],
+        "story_image": story_image,
         "history": history[:3],
     }
