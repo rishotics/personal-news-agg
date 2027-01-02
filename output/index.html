@@ -891,6 +891,83 @@
             .article-hero .article-hero-img { height: 200px; }
             .products-grid .product:first-child { flex-direction: column; }
         }
+
+        /* ── Reader tools: top bar, briefing, quiz, read marks, dark mode ── */
+        .topbar {
+            position: sticky; top: 0; z-index: 50;
+            background: rgba(253,246,227,0.96); backdrop-filter: blur(6px);
+            border-bottom: 1px solid #d8ccb8;
+            margin: -45px -55px 28px; padding: 8px 55px 0;
+        }
+        .topbar-row { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+        .topbar-nav { display: flex; gap: 4px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+        .topbar-nav::-webkit-scrollbar { display: none; }
+        .topbar-nav a {
+            white-space: nowrap; text-decoration: none; color: #6b5d48;
+            padding: 3px 9px; border-radius: 12px; font-weight: 600; letter-spacing: .3px;
+        }
+        .topbar-nav a:hover, .topbar-nav a.active { background: #2c2c2c; color: #fdf6e3; }
+        .topbar-meta { display: flex; align-items: center; gap: 8px; white-space: nowrap; color: #8a7a62; }
+        .streak { font-weight: 700; color: #b5541b; }
+        .icon-btn { background: none; border: 1px solid #cdbfa6; border-radius: 12px; padding: 2px 8px; cursor: pointer; font-size: 12px; color: #6b5d48; }
+        .progress { height: 3px; margin-top: 7px; background: transparent; }
+        .progress > div { height: 100%; width: 0; background: linear-gradient(90deg,#b5541b,#d99a2b); transition: width .15s; }
+
+        .briefing {
+            border: 2px solid #2c2c2c; padding: 18px 22px 14px; margin-bottom: 34px;
+            background: #fffaf0; position: relative;
+        }
+        .briefing-kicker { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #b5541b; font-weight: 700; }
+        .briefing-oneliner { font-family: 'Playfair Display', Georgia, serif; font-size: 22px; line-height: 1.3; margin: 6px 0 14px; }
+        .briefing ol { list-style: none; counter-reset: b; }
+        .briefing li { counter-increment: b; display: flex; gap: 12px; padding: 9px 0; border-top: 1px solid #eadfcb; }
+        .briefing li::before {
+            content: counter(b); font-family: 'Playfair Display', Georgia, serif; font-weight: 900;
+            font-size: 26px; line-height: 1; color: #d0bfa3; min-width: 20px;
+        }
+        .briefing li a { color: #2c2c2c; font-weight: 700; text-decoration: none; }
+        .briefing li a:hover { text-decoration: underline; }
+        .briefing .chip { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #8a7a62; border: 1px solid #d8ccb8; border-radius: 8px; padding: 0 6px; margin-left: 6px; white-space: nowrap; }
+        .briefing .why { font-size: 14px; color: #5c5040; margin-top: 2px; }
+        .briefing-foot { font-size: 12px; color: #8a7a62; margin-top: 8px; display: flex; justify-content: space-between; }
+        .briefing-foot a { color: #b5541b; font-weight: 600; text-decoration: none; }
+
+        .quiz-q { padding: 16px 0; border-top: 1px solid #e3d8c4; }
+        .quiz-q:first-of-type { border-top: none; }
+        .quiz-q .qt { font-weight: 700; font-size: 17px; margin-bottom: 10px; }
+        .quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .quiz-opts button {
+            text-align: left; padding: 9px 12px; border: 1px solid #cdbfa6; background: #fffaf0;
+            border-radius: 6px; cursor: pointer; font: inherit; font-size: 15px; color: #2c2c2c;
+            transition: transform .08s, background .15s;
+        }
+        .quiz-opts button:hover:not(:disabled) { background: #f4ead6; transform: translateY(-1px); }
+        .quiz-opts button.right { background: #dcefd9; border-color: #5a9a52; }
+        .quiz-opts button.wrong { background: #f6d9d4; border-color: #c0584a; }
+        .quiz-opts button:disabled { cursor: default; }
+        .quiz-explain { display: none; font-size: 14px; color: #5c5040; margin-top: 8px; }
+        .quiz-q.done .quiz-explain { display: block; }
+        .quiz-explain a { color: #b5541b; }
+        .quiz-score { text-align: center; padding: 14px; font-family: 'Playfair Display', Georgia, serif; font-size: 22px; display: none; }
+        .quiz-score.show { display: block; animation: pop .35s ease; }
+        .quiz-score small { display: block; font-family: 'Source Sans Pro', sans-serif; font-size: 13px; color: #8a7a62; }
+        @keyframes pop { 0% { transform: scale(.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+        a.is-read { opacity: .55; }
+        a.is-read::before { content: "\2713\00a0"; color: #5a9a52; font-weight: 700; }
+
+        html.dark body { background: #111; }
+        html.dark .container { filter: invert(.9) hue-rotate(180deg); }
+        html.dark .container img { filter: invert(1) hue-rotate(180deg); }
+        html.dark .topbar { background: rgba(253,246,227,1); }
+
+        @media (max-width: 640px) {
+            .topbar { margin: -24px -20px 20px; padding: 6px 12px 0; }
+            .quiz-opts { grid-template-columns: 1fr; }
+            .briefing { padding: 14px 14px 10px; }
+            .briefing-oneliner { font-size: 19px; }
+            .topbar-meta .hide-sm { display: none; }
+        }
     </style>
 </head>
 <body>
@@ -899,6 +976,17 @@
 
 
     <div class="container">
+        <div class="topbar">
+            <div class="topbar-row">
+                <nav class="topbar-nav" id="tb-nav"></nav>
+                <div class="topbar-meta">
+                    <span class="streak" id="tb-streak" title="Days in a row you've opened the paper"></span>
+                    <span class="hide-sm" id="tb-read"></span>
+                    <button class="icon-btn" id="tb-dark" type="button" title="Dark mode (d)">&#9790;</button>
+                </div>
+            </div>
+            <div class="progress"><div id="tb-progress"></div></div>
+        </div>
         <!-- Masthead -->
         <header class="masthead">
             <hr class="masthead-rule">
@@ -1030,9 +1118,9 @@
                 
                 <div class="ticker-item">
                     <span class="ticker-name">BTC</span>
-                    <span class="ticker-price">$46,966</span>
+                    <span class="ticker-price">$47,165</span>
                     <span class="ticker-change down">
-                        -4.43%
+                        -4.57%
                     </span>
                 </div>
                 
@@ -1040,15 +1128,15 @@
                     <span class="ticker-name">SOL</span>
                     <span class="ticker-price">$58</span>
                     <span class="ticker-change down">
-                        -3.85%
+                        -4.98%
                     </span>
                 </div>
                 
                 <div class="ticker-item">
                     <span class="ticker-name">ETH</span>
-                    <span class="ticker-price">$1,531</span>
+                    <span class="ticker-price">$1,526</span>
                     <span class="ticker-change down">
-                        -3.74%
+                        -5.35%
                     </span>
                 </div>
                 
@@ -1088,6 +1176,45 @@
         </div>
         
 
+        
+        <section class="briefing" id="sec-briefing" data-nav="5-min read">
+            <div class="briefing-kicker">Today in 5 minutes</div>
+            <div class="briefing-oneliner">Today in one sentence: Oil caught fire, inflation stayed sticky, and India’s tech rails got both busier and more regulated.</div>
+            <ol>
+                
+                <li><div>
+                    <a href="https://www.bbc.co.uk/news/articles/ck9ddqxx042do?at_medium=RSS&amp;at_campaign=rss" target="_blank">U.S. and Israel Launch New Strikes on Iran</a><span class="chip">World News</span>
+                    <div class="why">Open U.S.-Israel strikes on Iran raise war-risk, energy-risk and market-volatility baselines overnight.</div>
+                </div></li>
+                
+                <li><div>
+                    <a href="https://www.bloomberg.com/news/articles/2027-01-02/qatarenergy-suspends-port-operations-after-iranian-threat" target="_blank">QatarEnergy Halts Gulf Port Operations</a><span class="chip">World News</span>
+                    <div class="why">QatarEnergy port suspension threatens LNG and oil flows, matching crude’s sharp 5.61% jump.</div>
+                </div></li>
+                
+                <li><div>
+                    <a href="https://www.cnbc.com/2026/12/23/pce-inflation-november.html" target="_blank">Core inflation accelerated to a three-year high, Fed’s preferred measure shows</a><span class="chip">Economy</span>
+                    <div class="why">Hot core PCE keeps Fed-tightening risk alive, pressuring equities, credit and startup funding.</div>
+                </div></li>
+                
+                <li><div>
+                    <a href="https://inc42.com/buzz/npci-extends-upi-market-share-cap-deadline-december-transactions-hit-record-2585-cr/" target="_blank">NPCI Extends UPI Market Share Cap Deadline, December Transactions Hit Record 2,585 Cr</a><span class="chip">India</span>
+                    <div class="why">UPI hit a record 2,585 crore transactions as NPCI delayed market-share caps again.</div>
+                </div></li>
+                
+                <li><div>
+                    <a href="https://yourstory.com/2027/01/amid-cyber-threats-rbi-starts-hiring-chiefs-for-ai-tech-information-security" target="_blank">Amid cyber threats, RBI starts hiring chiefs for AI, tech, information security</a><span class="chip">India</span>
+                    <div class="why">RBI hiring AI and security chiefs signals tougher tech-risk scrutiny for Indian financial services.</div>
+                </div></li>
+                
+            </ol>
+            <div class="briefing-foot">
+                <span>That's the essentials. The full paper is below.</span>
+                <a href="#sec-quiz">Take today's quiz &rarr;</a>
+            </div>
+        </section>
+        
+
         <!-- Section 1: World News -->
         <section class="section">
             <h2 class="section-header">
@@ -1110,7 +1237,7 @@
                                 
                                 <h3><a href="https://www.theverge.com/tech/1064085/plaud-data-breach-december-2026-ai-recorder" target="_blank">Plaud Says Hacker Accessed AI Recorder Data</a></h3>
                                 <div class="source">The Verge</div>
-                                <div class="summary">Plaud disclosed that a hacker may have accessed private recordings, transcripts and AI summaries from its popular voice recorders. It matters because AI note-taking devices are turning intimate conversations into high-value breach targets.</div>
+                                <div class="summary">Plaud disclosed that a hacker may have accessed recordings, transcripts and AI summaries from its popular voice-recording devices. It matters because AI gadgets are turning private conversations into high-value breach targets.</div>
                                 <div class="vote" data-url="https://www.theverge.com/tech/1064085/plaud-data-breach-december-2026-ai-recorder" data-headline="Plaud Says Hacker Accessed AI Recorder Data" data-theme="Tech &amp; AI" data-section="world_news" data-date="2027-01-02">
     <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
     <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
@@ -1126,10 +1253,10 @@
                         <div class="article">
                             <div class="article-text">
                                 
-                                <h3><a href="https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift" target="_blank">Anthropic Sent Claude Chat Data to Fraud Vendor</a></h3>
+                                <h3><a href="https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift" target="_blank">Anthropic Sent Claude Chat Data to Outside Vendor</a></h3>
                                 <div class="source">The Verge</div>
-                                <div class="summary">Anthropic said it unintentionally shared Claude chat titles and location data with Sift for more than two years. It matters because the disclosure raises fresh questions about how AI companies handle sensitive user metadata even when model content is not the focus.</div>
-                                <div class="vote" data-url="https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift" data-headline="Anthropic Sent Claude Chat Data to Fraud Vendor" data-theme="Tech &amp; AI" data-section="world_news" data-date="2027-01-02">
+                                <div class="summary">Anthropic said it unintentionally shared Claude chat titles and location data with fraud-prevention company Sift for more than two years. It matters because even leading AI labs are struggling to control sensitive user data flowing through their systems.</div>
+                                <div class="vote" data-url="https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift" data-headline="Anthropic Sent Claude Chat Data to Outside Vendor" data-theme="Tech &amp; AI" data-section="world_news" data-date="2027-01-02">
     <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
     <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
 </div>
@@ -1143,10 +1270,10 @@
                     
                         <div class="article">
                             <div class="article-text">
-                                <div class="thread-badge">Developing &middot; Day 3 &middot; State tech rules</div>
+                                <div class="thread-badge">Developing &middot; Day 3 &middot; State platform rules</div>
                                 <h3><a href="https://www.theverge.com/policy/1062472/state-tech-ai-laws-2027" target="_blank">New State AI and Social Media Laws Take Effect</a></h3>
                                 <div class="source">The Verge</div>
-                                <div class="summary">A wave of 2027 state tech laws took effect today, covering children’s algorithmic feeds, frontier AI transparency, deepfake disclosures and data-center energy costs. It matters because state governments are increasingly setting the operating rules for AI and platforms while federal policy lags.</div>
+                                <div class="summary">A wave of 2027 state tech laws is now in force, including rules on kids’ algorithmic feeds, AI deepfake disclosures, frontier-model transparency and data-center energy costs. It matters because state governments are increasingly setting the practical rules for AI and platforms before Congress does.</div>
                                 <div class="vote" data-url="https://www.theverge.com/policy/1062472/state-tech-ai-laws-2027" data-headline="New State AI and Social Media Laws Take Effect" data-theme="Tech &amp; AI" data-section="world_news" data-date="2027-01-02">
     <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
     <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
@@ -1162,10 +1289,10 @@
                         <div class="article">
                             <div class="article-text">
                                 
-                                <h3><a href="https://techcrunch.com/2026/12/31/ai-is-coming-up-with-math-that-even-experts-find-strange/" target="_blank">AI Systems Generate Mathematics That Puzzles Experts</a></h3>
-                                <div class="source">TechCrunch</div>
-                                <div class="summary">Researchers say AI models are producing unusual mathematical ideas that even specialists find hard to classify. It matters because it suggests advanced AI may be moving from pattern replication toward forms of discovery that humans struggle to interpret.</div>
-                                <div class="vote" data-url="https://techcrunch.com/2026/12/31/ai-is-coming-up-with-math-that-even-experts-find-strange/" data-headline="AI Systems Generate Mathematics That Puzzles Experts" data-theme="Tech &amp; AI" data-section="world_news" data-date="2027-01-02">
+                                <h3><a href="https://www.nytimes.com/2027/01/01/movies/ai-movies-tv-film-hollywood-directors-executives.html" target="_blank">AI Pushes Into Hollywood’s Creative Core</a></h3>
+                                <div class="source">NYT > Technology</div>
+                                <div class="summary">Filmmakers and executives including Christopher Nolan, the “South Park” creators and Brit Marling described how AI is reshaping writing, production and visual effects. It matters because the technology is moving from back-office tools into the economics and authorship of movies and television.</div>
+                                <div class="vote" data-url="https://www.nytimes.com/2027/01/01/movies/ai-movies-tv-film-hollywood-directors-executives.html" data-headline="AI Pushes Into Hollywood’s Creative Core" data-theme="Tech &amp; AI" data-section="world_news" data-date="2027-01-02">
     <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
     <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
 </div>
@@ -1180,10 +1307,10 @@
                         <div class="article">
                             <div class="article-text">
                                 
-                                <h3><a href="https://techcrunch.com/2027/01/01/spacs-are-back-and-robot-makers-are-lining-up-to-use-them/" target="_blank">Robot Startups Turn to SPACs as Market Reopens</a></h3>
+                                <h3><a href="https://techcrunch.com/2026/12/31/ai-is-coming-up-with-math-that-even-experts-find-strange/" target="_blank">AI Systems Generate Mathematics That Baffles Experts</a></h3>
                                 <div class="source">TechCrunch</div>
-                                <div class="summary">Robot makers are lining up to go public through special purpose acquisition companies as SPAC activity revives. It matters because robotics firms need large amounts of capital, and a reopened SPAC window could accelerate deployments despite memories of the last boom’s failures.</div>
-                                <div class="vote" data-url="https://techcrunch.com/2027/01/01/spacs-are-back-and-robot-makers-are-lining-up-to-use-them/" data-headline="Robot Startups Turn to SPACs as Market Reopens" data-theme="Tech &amp; AI" data-section="world_news" data-date="2027-01-02">
+                                <div class="summary">Researchers say AI tools are producing unusual mathematical ideas that even specialists find difficult to interpret. It matters because AI may be starting to reshape discovery in fields where verification, not just generation, is the hard problem.</div>
+                                <div class="vote" data-url="https://techcrunch.com/2026/12/31/ai-is-coming-up-with-math-that-even-experts-find-strange/" data-headline="AI Systems Generate Mathematics That Baffles Experts" data-theme="Tech &amp; AI" data-section="world_news" data-date="2027-01-02">
     <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
     <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
 </div>
@@ -1198,10 +1325,10 @@
                         <div class="article">
                             <div class="article-text">
                                 
-                                <h3><a href="https://techcrunch.com/2026/12/31/the-next-wave-of-fusion-power-startups-promise-to-do-it-cheaper-and-faster/" target="_blank">AI Fuels New Push by Fusion Power Startups</a></h3>
+                                <h3><a href="https://techcrunch.com/2027/01/01/spacs-are-back-and-robot-makers-are-lining-up-to-use-them/" target="_blank">Robot Makers Turn to SPACs as Public-Market Window Reopens</a></h3>
                                 <div class="source">TechCrunch</div>
-                                <div class="summary">A new wave of fusion startups says AI tools can help them design cheaper, faster routes to commercial power plants. It matters because surging AI electricity demand is intensifying the search for breakthrough energy sources.</div>
-                                <div class="vote" data-url="https://techcrunch.com/2026/12/31/the-next-wave-of-fusion-power-startups-promise-to-do-it-cheaper-and-faster/" data-headline="AI Fuels New Push by Fusion Power Startups" data-theme="Tech &amp; AI" data-section="world_news" data-date="2027-01-02">
+                                <div class="summary">Robotics startups are lining up to go public through SPAC mergers after the vehicle regained popularity in 2026. It matters because automation companies are again tapping speculative capital markets just as AI-driven robotics moves toward commercialization.</div>
+                                <div class="vote" data-url="https://techcrunch.com/2027/01/01/spacs-are-back-and-robot-makers-are-lining-up-to-use-them/" data-headline="Robot Makers Turn to SPACs as Public-Market Window Reopens" data-theme="Tech &amp; AI" data-section="world_news" data-date="2027-01-02">
     <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
     <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
 </div>
@@ -1220,16 +1347,88 @@
                         <div class="article">
                             <div class="article-text">
                                 <div class="thread-badge">Developing &middot; Day 6 &middot; Iran war diplomacy</div>
-                                <h3><a href="https://www.nytimes.com/live/2027/01/01/world/iran-war-trump-strikes/iran-war-strait-of-hormuz" target="_blank">Hormuz Oil Flows Resume as Iran Keeps Targeting Ships</a></h3>
+                                <h3><a href="https://www.bloomberg.com/news/articles/2027-01-02/iran-says-will-target-gulf-oil-terminals-if-ship-dock-after-5pm" target="_blank">Iran Threatens Gulf Oil Ports After New Strikes</a></h3>
+                                <div class="source">Bloomberg Markets</div>
+                                <div class="summary">Iran said it would bar tankers from loading in and around the Persian Gulf and target ports that defy the order after fresh U.S.-Israeli airstrikes. It matters because the threat raises the risk of a major disruption to global oil and gas flows.</div>
+                                <div class="vote" data-url="https://www.bloomberg.com/news/articles/2027-01-02/iran-says-will-target-gulf-oil-terminals-if-ship-dock-after-5pm" data-headline="Iran Threatens Gulf Oil Ports After New Strikes" data-theme="Business &amp; Markets" data-section="world_news" data-date="2027-01-02">
+    <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
+    <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
+</div>
+                            </div>
+                            
+                        </div>
+                    
+                
+                    
+
+                    
+                        <div class="article">
+                            <div class="article-text">
+                                <div class="thread-badge">Developing &middot; Day 6 &middot; Iran war diplomacy</div>
+                                <h3><a href="https://www.bloomberg.com/news/articles/2027-01-02/qatarenergy-suspends-port-operations-after-iranian-threat" target="_blank">QatarEnergy Halts Gulf Port Operations</a></h3>
+                                <div class="source">Bloomberg Markets</div>
+                                <div class="summary">QatarEnergy suspended operations at its Persian Gulf ports, citing a direct threat to infrastructure as the Iran conflict escalates. It matters because Qatar is a key energy exporter, and port closures could amplify supply fears across LNG and oil markets.</div>
+                                <div class="vote" data-url="https://www.bloomberg.com/news/articles/2027-01-02/qatarenergy-suspends-port-operations-after-iranian-threat" data-headline="QatarEnergy Halts Gulf Port Operations" data-theme="Business &amp; Markets" data-section="world_news" data-date="2027-01-02">
+    <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
+    <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
+</div>
+                            </div>
+                            
+                        </div>
+                    
+                
+                    
+
+                    
+                        <div class="article">
+                            <div class="article-text">
+                                <div class="thread-badge">Developing &middot; Day 6 &middot; Iran war diplomacy</div>
+                                <h3><a href="https://www.bloomberg.com/news/articles/2027-01-02/us-suspends-hormuz-transit-support-as-iran-conflict-reignites" target="_blank">U.S. Suspends Hormuz Transit Support</a></h3>
+                                <div class="source">Bloomberg Markets</div>
+                                <div class="summary">The U.S. military suspended security support for vessels crossing the Strait of Hormuz after renewed strikes on Iran. It matters because Hormuz is one of the world’s most important energy chokepoints, and reduced protection could deter shipping and lift risk premiums.</div>
+                                <div class="vote" data-url="https://www.bloomberg.com/news/articles/2027-01-02/us-suspends-hormuz-transit-support-as-iran-conflict-reignites" data-headline="U.S. Suspends Hormuz Transit Support" data-theme="Business &amp; Markets" data-section="world_news" data-date="2027-01-02">
+    <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
+    <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
+</div>
+                            </div>
+                            
+                        </div>
+                    
+                
+                    
+
+                    
+                        <div class="article">
+                            <div class="article-text">
+                                <div class="thread-badge">Developing &middot; Day 6 &middot; Iran war diplomacy</div>
+                                <h3><a href="https://www.bloomberg.com/news/articles/2027-01-02/oil-perpetual-futures-soar-on-crypto-platform-after-iran-strikes" target="_blank">Oil Crypto Futures Jump After Iran Strikes</a></h3>
+                                <div class="source">Bloomberg Markets</div>
+                                <div class="summary">Oil-linked perpetual futures on Hyperliquid surged after the U.S. and Israel launched fresh strikes on Iran, providing an early read before conventional energy markets reopen. It matters because the move suggests traders are pricing in a sharper geopolitical risk premium for crude.</div>
+                                <div class="vote" data-url="https://www.bloomberg.com/news/articles/2027-01-02/oil-perpetual-futures-soar-on-crypto-platform-after-iran-strikes" data-headline="Oil Crypto Futures Jump After Iran Strikes" data-theme="Business &amp; Markets" data-section="world_news" data-date="2027-01-02">
+    <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
+    <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
+</div>
+                            </div>
+                            
+                        </div>
+                    
+                
+                    
+
+                    
+                        <div class="article">
+                            <div class="article-text">
+                                
+                                <h3><a href="https://www.nytimes.com/2027/01/02/world/europe/16int-turkey-invest-tera-erdogan.html" target="_blank">Turkey Fund Collapse Costs Investors $18 Billion</a></h3>
                                 <div class="source">NYT > Business</div>
-                                <div class="summary">Crude exports through the Strait of Hormuz are moving again, but Iran’s continuing attacks on vessels have forced lasting changes in the region’s energy trade. It matters because even partial disruption around the world’s key oil chokepoint can keep prices and shipping costs elevated.</div>
-                                <div class="vote" data-url="https://www.nytimes.com/live/2027/01/01/world/iran-war-trump-strikes/iran-war-strait-of-hormuz" data-headline="Hormuz Oil Flows Resume as Iran Keeps Targeting Ships" data-theme="Business &amp; Markets" data-section="world_news" data-date="2027-01-02">
+                                <div class="summary">A collapse of Turkish investment funds wiped out $18 billion, with officials describing the episode as a vast stock-manipulation scheme involving alleged ties to regulators and ruling-party figures. It matters because the scandal threatens confidence in Turkey’s markets and creates a political challenge for President Recep Tayyip Erdogan.</div>
+                                <div class="vote" data-url="https://www.nytimes.com/2027/01/02/world/europe/16int-turkey-invest-tera-erdogan.html" data-headline="Turkey Fund Collapse Costs Investors $18 Billion" data-theme="Business &amp; Markets" data-section="world_news" data-date="2027-01-02">
     <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
     <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
 </div>
                             </div>
                             
-                                <img class="article-thumb" src="https://static01.nyt.com/images/2027/01/02/multimedia/02biz-iran-shipping-oil-qvhz/02biz-iran-shipping-oil-qvhz-mediumSquareAt3X.jpg" alt="" onerror="this.style.display='none'">
+                                <img class="article-thumb" src="https://static01.nyt.com/images/2026/12/24/multimedia/24turkey-invest-01-qmcf/24turkey-invest-01-qmcf-mediumSquareAt3X.jpg" alt="" onerror="this.style.display='none'">
                             
                         </div>
                     
@@ -1240,82 +1439,10 @@
                         <div class="article">
                             <div class="article-text">
                                 
-                                <h3><a href="https://www.bloomberg.com/news/articles/2027-01-01/d-e-shaw-s-multistrategy-hedge-funds-soar-up-to-35-5-in-2026" target="_blank">D.E. Shaw Multistrategy Funds Gain as Much as 35.5%</a></h3>
-                                <div class="source">Bloomberg Markets</div>
-                                <div class="summary">D.E. Shaw posted one of its strongest years in 2026, with multistrategy hedge funds rising up to 35.5% despite bond volatility and doubts about AI-linked stocks. It matters because the results show how elite hedge funds are navigating markets that punished more crowded macro and tech trades.</div>
-                                <div class="vote" data-url="https://www.bloomberg.com/news/articles/2027-01-01/d-e-shaw-s-multistrategy-hedge-funds-soar-up-to-35-5-in-2026" data-headline="D.E. Shaw Multistrategy Funds Gain as Much as 35.5%" data-theme="Business &amp; Markets" data-section="world_news" data-date="2027-01-02">
-    <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
-    <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
-</div>
-                            </div>
-                            
-                        </div>
-                    
-                
-                    
-
-                    
-                        <div class="article">
-                            <div class="article-text">
-                                
-                                <h3><a href="https://www.bloomberg.com/news/articles/2027-01-01/indian-companies-raise-33-9-billion-under-rbi-s-swap-window" target="_blank">Indian Firms Raise $33.9 Billion Through RBI Swap Window</a></h3>
-                                <div class="source">Bloomberg Markets</div>
-                                <div class="summary">Indian state-run companies and banks raised $33.9 billion over seven months using a central-bank facility that lowered hedging costs for overseas borrowing. It matters because the program helped drive a record wave of offshore debt issuance and shows how policy tools are reshaping emerging-market financing.</div>
-                                <div class="vote" data-url="https://www.bloomberg.com/news/articles/2027-01-01/indian-companies-raise-33-9-billion-under-rbi-s-swap-window" data-headline="Indian Firms Raise $33.9 Billion Through RBI Swap Window" data-theme="Business &amp; Markets" data-section="world_news" data-date="2027-01-02">
-    <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
-    <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
-</div>
-                            </div>
-                            
-                        </div>
-                    
-                
-                    
-
-                    
-                        <div class="article">
-                            <div class="article-text">
-                                
-                                <h3><a href="https://www.bloomberg.com/news/articles/2027-01-01/ghana-picks-chinese-firm-to-build-3-billion-expressway" target="_blank">Ghana Awards $3 Billion Expressway Contract to Chinese Firm</a></h3>
-                                <div class="source">Bloomberg Markets</div>
-                                <div class="summary">Ghana chose China Railway No. 5 Engineering Group to build a $3 billion expressway linking the country’s two largest cities. It matters because the deal underscores China’s continued role in African infrastructure financing and Ghana’s push to use transport investment to boost growth.</div>
-                                <div class="vote" data-url="https://www.bloomberg.com/news/articles/2027-01-01/ghana-picks-chinese-firm-to-build-3-billion-expressway" data-headline="Ghana Awards $3 Billion Expressway Contract to Chinese Firm" data-theme="Business &amp; Markets" data-section="world_news" data-date="2027-01-02">
-    <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
-    <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
-</div>
-                            </div>
-                            
-                        </div>
-                    
-                
-                    
-
-                    
-                        <div class="article">
-                            <div class="article-text">
-                                
-                                <h3><a href="https://www.bloomberg.com/news/articles/2027-01-01/indonesia-launches-new-export-system-to-boost-trade-oversight" target="_blank">Indonesia Starts Export-Monitoring System for Key Commodities</a></h3>
-                                <div class="source">Bloomberg Markets</div>
-                                <div class="summary">Indonesia launched a new system to track shipments of palm oil, coal and ferroalloys as it seeks tighter oversight of major exports. It matters because better monitoring could affect global commodity supply chains while helping Jakarta capture more revenue from strategic resources.</div>
-                                <div class="vote" data-url="https://www.bloomberg.com/news/articles/2027-01-01/indonesia-launches-new-export-system-to-boost-trade-oversight" data-headline="Indonesia Starts Export-Monitoring System for Key Commodities" data-theme="Business &amp; Markets" data-section="world_news" data-date="2027-01-02">
-    <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
-    <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
-</div>
-                            </div>
-                            
-                        </div>
-                    
-                
-                    
-
-                    
-                        <div class="article">
-                            <div class="article-text">
-                                
-                                <h3><a href="https://www.cnbc.com/2026/12/31/sri-lanka-tourism-air-taxis-ehang-china.html" target="_blank">EHang Wins Sri Lanka Approval for Tourist Air Taxis</a></h3>
+                                <h3><a href="https://www.cnbc.com/2026/12/31/sri-lanka-tourism-air-taxis-ehang-china.html" target="_blank">Sri Lanka Clears EHang for Tourist Air Taxis</a></h3>
                                 <div class="source">Finance</div>
-                                <div class="summary">Chinese air-taxi maker EHang received an air operator certificate from Sri Lanka, its first such approval outside China. It matters because the clearance gives the company an overseas foothold in commercial eVTOL operations and could test demand for low-altitude tourism transport.</div>
-                                <div class="vote" data-url="https://www.cnbc.com/2026/12/31/sri-lanka-tourism-air-taxis-ehang-china.html" data-headline="EHang Wins Sri Lanka Approval for Tourist Air Taxis" data-theme="Business &amp; Markets" data-section="world_news" data-date="2027-01-02">
+                                <div class="summary">China’s EHang received an air operator certificate from Sri Lanka, its first such approval outside China, as the country seeks to launch tourist air-taxi services. It matters because the clearance gives the electric air-taxi industry a new overseas proving ground for commercial operations.</div>
+                                <div class="vote" data-url="https://www.cnbc.com/2026/12/31/sri-lanka-tourism-air-taxis-ehang-china.html" data-headline="Sri Lanka Clears EHang for Tourist Air Taxis" data-theme="Business &amp; Markets" data-section="world_news" data-date="2027-01-02">
     <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
     <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
 </div>
@@ -1360,14 +1487,14 @@
             <div class="econ-stat"><div class="k">Payrolls</div><div class="v">-6k</div><div class="n">jobs added, Nov 2026</div></div>
             
         </div>
-        <div class="econ-brief">The Fed has held its policy range at 4.00–4.25% after raising by 25bp on Dec 10, and headlines say traders now expect further hikes in 2027, including as many as three by June. The Treasury curve is flat but no longer inverted: the 2Y is 4.83%, the 10Y is 5.06%, and the 2s10s spread is +0.23 percentage point, with the curve steepening by 1bp over the past month. Inflation is still above target, with CPI at 3.7% YoY and core PCE at 3.4% YoY in November, while the labor market looks mixed: unemployment is 4.0% and payrolls fell by 6k in November. India news is mainly trade-related, with duty cuts under the India-UK CETA moving into a second phase.</div>
+        <div class="econ-brief">The Fed held rates at 4.00–4.25%, after a 25bp hike on Dec 10, and markets now expect more tightening as inflation risks persist. The Treasury curve is flat but no longer inverted: the 2Y yield is 4.83%, the 10Y is 5.06%, and the 2s10s spread is +0.23 percentage point, with the curve barely steepening by 1bp over the past month. Inflation remains above target, with CPI at 3.7% YoY and core PCE at 3.4% in November, while the labor market looks soft: unemployment was 4.0% and payrolls fell by 6k. In India, the main policy-relevant news is trade-related, with new tariff concessions under the India-UK CETA taking effect.</div>
     </div>
     
     <div class="article">
         <div class="article-text">
             <h3><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm" target="_blank">Minutes of the Federal Open Market Committee, December 8-9, 2026</a></h3>
             <div class="source">FRB: Press Release - All Releases</div>
-            <div class="summary">The Fed released minutes from its December meeting, following its 25bp rate increase that left the policy range at 4.00–4.25%. It matters because investors are looking for how strongly officials are leaning toward more hikes as inflation remains above the Fed’s 2% target.</div>
+            <div class="summary">The Fed released minutes from its December meeting, where policy was held at 4.00–4.25% after the Dec 10 hike. It matters because investors are looking for confirmation on how worried officials are about inflation and whether more hikes are likely in 2027.</div>
             <div class="vote" data-url="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm" data-headline="Minutes of the Federal Open Market Committee, December 8-9, 2026" data-theme="Economy" data-section="economy" data-date="2027-01-02">
     <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
     <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
@@ -1377,10 +1504,22 @@
     
     <div class="article">
         <div class="article-text">
-            <h3><a href="https://news.google.com/rss/articles/CBMirgFBVV95cUxPTFRvOTJDZmJIemJfN0M3OHNkaWNsZmExUklvWUxuRGN2RmNnNmpTVzVjQUVORE54UnNkN0tsZHRoejhkYjdGWnJjT2ZvRFlJZDJ3Z1Y1S1lNS3F1OElTX3Qzc0pmcmttMmF5NHhkand4MHFlR1UxOWwwcXdtbzRqV0ljMVctYlRES2Q2ZEttMnVpdmVWTXBqd2JwalFtN2RuY1JnbXd4cUhZWGpYVFE?oc=5" target="_blank">Traders expect three Fed rate hikes by June as inflation risks rise</a></h3>
+            <h3><a href="https://www.cnbc.com/2026/12/23/pce-inflation-november.html" target="_blank">Core inflation accelerated to a three-year high, Fed’s preferred measure shows</a></h3>
+            <div class="source">CNBC Economy</div>
+            <div class="summary">November PCE inflation data showed renewed price pressure, with the Fed’s preferred core measure still running well above its 2% target. It matters because sticky inflation strengthens the case for higher-for-longer rates or additional Fed hikes, pressuring equities, credit, and startup funding conditions.</div>
+            <div class="vote" data-url="https://www.cnbc.com/2026/12/23/pce-inflation-november.html" data-headline="Core inflation accelerated to a three-year high, Fed’s preferred measure shows" data-theme="Economy" data-section="economy" data-date="2027-01-02">
+    <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
+    <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
+</div>
+        </div>
+    </div>
+    
+    <div class="article">
+        <div class="article-text">
+            <h3><a href="https://news.google.com/rss/articles/CBMiswFBVV95cUxPMmpyeWYySHl6UF9hNk5WZ2NZRktPLUtuQTZ0R0wycmxMSFY1c25KNmctUkFwMnE3eFBVd1pLQ1czZURyaDFsQWNWendEY19ndHRGVmh0THBSaDBYMmhQTjEzalVRaDZCUUI3YU8xcmZ0QVV3dkdWQ2V1RUZiNEZ3RFhBZ05ZejJrTVY4U3VDMmpaT1Jnd0dWNnNGX3lMdGFneWZmdUdpcVRLSkdrMndXeGJkTQ?oc=5" target="_blank">Wall St Week Ahead Jobs data could provide early 2027 jolt for US stocks</a></h3>
             <div class="source">Reuters</div>
-            <div class="summary">Markets are pricing in a more aggressive Fed path, with traders expecting three rate hikes by June as inflation concerns build. It matters because higher US rates can tighten global financial conditions, lift Treasury yields, and pressure risk assets and emerging-market currencies.</div>
-            <div class="vote" data-url="https://news.google.com/rss/articles/CBMirgFBVV95cUxPTFRvOTJDZmJIemJfN0M3OHNkaWNsZmExUklvWUxuRGN2RmNnNmpTVzVjQUVORE54UnNkN0tsZHRoejhkYjdGWnJjT2ZvRFlJZDJ3Z1Y1S1lNS3F1OElTX3Qzc0pmcmttMmF5NHhkand4MHFlR1UxOWwwcXdtbzRqV0ljMVctYlRES2Q2ZEttMnVpdmVWTXBqd2JwalFtN2RuY1JnbXd4cUhZWGpYVFE?oc=5" data-headline="Traders expect three Fed rate hikes by June as inflation risks rise" data-theme="Economy" data-section="economy" data-date="2027-01-02">
+            <div class="summary">Markets are focused on the next US jobs data after November payrolls fell by 6k and unemployment stood at 4.0%. It matters because weak hiring could challenge the soft-landing narrative, while strong wage or jobs numbers could reinforce expectations of more Fed tightening.</div>
+            <div class="vote" data-url="https://news.google.com/rss/articles/CBMiswFBVV95cUxPMmpyeWYySHl6UF9hNk5WZ2NZRktPLUtuQTZ0R0wycmxMSFY1c25KNmctUkFwMnE3eFBVd1pLQ1czZURyaDFsQWNWendEY19ndHRGVmh0THBSaDBYMmhQTjEzalVRaDZCUUI3YU8xcmZ0QVV3dkdWQ2V1RUZiNEZ3RFhBZ05ZejJrTVY4U3VDMmpaT1Jnd0dWNnNGX3lMdGFneWZmdUdpcVRLSkdrMndXeGJkTQ?oc=5" data-headline="Wall St Week Ahead Jobs data could provide early 2027 jolt for US stocks" data-theme="Economy" data-section="economy" data-date="2027-01-02">
     <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
     <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
 </div>
@@ -1391,20 +1530,8 @@
         <div class="article-text">
             <h3><a href="https://www.livemint.com/economy/imported-scotch-whisky-vodka-gin-to-cost-less-india-slashes-duties-on-uk-liquor-as-phase-2-of-trade-deal-kicks-in-11798823831043.html" target="_blank">Imported Scotch whisky, vodka, & gin to cost less? India slashes duties on UK liquor as Phase 2 of trade deal kicks in</a></h3>
             <div class="source">mint - economy</div>
-            <div class="summary">India has implemented the second tranche of concessions under the India-UK CETA, replacing tariff tables for general goods, alcoholic beverages, and automobiles. It matters because lower duties can change import pricing, consumer demand, and competitive dynamics for domestic and foreign brands.</div>
+            <div class="summary">India notified the second tranche of tariff concessions under the India-UK CETA, including changes to duties on alcoholic beverages and other goods. It matters because tariff cuts are part of India’s broader trade-opening agenda and could affect consumer prices, import competition, and UK-India commercial flows.</div>
             <div class="vote" data-url="https://www.livemint.com/economy/imported-scotch-whisky-vodka-gin-to-cost-less-india-slashes-duties-on-uk-liquor-as-phase-2-of-trade-deal-kicks-in-11798823831043.html" data-headline="Imported Scotch whisky, vodka, &amp; gin to cost less? India slashes duties on UK liquor as Phase 2 of trade deal kicks in" data-theme="Economy" data-section="economy" data-date="2027-01-02">
-    <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
-    <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
-</div>
-        </div>
-    </div>
-    
-    <div class="article">
-        <div class="article-text">
-            <h3><a href="https://www.cnbc.com/2026/12/31/chinas-factory-activity-contracts-for-a-third-straight-month.html" target="_blank">China's factory activity contracts for a third straight month</a></h3>
-            <div class="source">CNBC</div>
-            <div class="summary">China’s factory activity contracted for a third consecutive month, while non-manufacturing PMI rose to 50 from 49.7 in November. It matters because weak Chinese manufacturing can weigh on global trade, commodities, and Asian supply chains, even if services are stabilizing.</div>
-            <div class="vote" data-url="https://www.cnbc.com/2026/12/31/chinas-factory-activity-contracts-for-a-third-straight-month.html" data-headline="China&#39;s factory activity contracts for a third straight month" data-theme="Economy" data-section="economy" data-date="2027-01-02">
     <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
     <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
 </div>
@@ -1422,14 +1549,16 @@
                         <div class="article">
                             <div class="article-text">
                                 <div class="thread-badge">Developing &middot; Day 6 &middot; Iran war diplomacy</div>
-                                <h3><a href="https://www.npr.org/2027/01/01/nx-s1-6099077/us-israel-strike-iran" target="_blank">U.S. and Israel Launch New Strikes on Iran</a></h3>
-                                <div class="source">NPR</div>
-                                <div class="summary">The United States and Israel carried out new military strikes on Iran, prompting retaliatory Iranian attacks. It matters because the move turns a threatened escalation into a widening conflict with major regional and global risks.</div>
-                                <div class="vote" data-url="https://www.npr.org/2027/01/01/nx-s1-6099077/us-israel-strike-iran" data-headline="U.S. and Israel Launch New Strikes on Iran" data-theme="Top Stories" data-section="world_news" data-date="2027-01-02">
+                                <h3><a href="https://www.bbc.co.uk/news/articles/ck9ddqxx042do?at_medium=RSS&at_campaign=rss" target="_blank">U.S. and Israel Launch New Strikes on Iran</a></h3>
+                                <div class="source">BBC News</div>
+                                <div class="summary">The U.S. and Israel launched fresh missile and drone strikes on Iran, with Washington saying it used its most powerful non-nuclear bomb and Iran responding with attacks of its own. The escalation matters because it turns a threatened confrontation into open military action and raises the risk of a wider regional war.</div>
+                                <div class="vote" data-url="https://www.bbc.co.uk/news/articles/ck9ddqxx042do?at_medium=RSS&amp;at_campaign=rss" data-headline="U.S. and Israel Launch New Strikes on Iran" data-theme="Top Stories" data-section="world_news" data-date="2027-01-02">
     <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
     <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
 </div>
                             </div>
+                            
+                                <img class="article-thumb" src="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/4ca7/live/02d945b0-0684-11f2-a8b9-5b0bac4d155f.jpg" alt="" onerror="this.style.display='none'">
                             
                         </div>
                     
@@ -1440,10 +1569,10 @@
                         <div class="article">
                             <div class="article-text">
                                 
-                                <h3><a href="https://www.theguardian.com/world/2027/jan/01/dr-congo-ceasefire-rebel-groups" target="_blank">DR Congo and Rebels Agree to One-Month Ceasefire</a></h3>
-                                <div class="source">The Guardian</div>
-                                <div class="summary">The Congolese government and rebel groups agreed to a one-month humanitarian ceasefire in the country’s east, where fighting has complicated efforts to contain an Ebola outbreak. It matters because a pause could open aid access in one of the world’s most volatile conflict zones.</div>
-                                <div class="vote" data-url="https://www.theguardian.com/world/2027/jan/01/dr-congo-ceasefire-rebel-groups" data-headline="DR Congo and Rebels Agree to One-Month Ceasefire" data-theme="Top Stories" data-section="world_news" data-date="2027-01-02">
+                                <h3><a href="https://www.theguardian.com/world/2027/jan/01/dr-congo-ceasefire-rebel-groups" target="_blank">DR Congo and Rebels Agree One-Month Ceasefire</a></h3>
+                                <div class="source">World news | The Guardian</div>
+                                <div class="summary">The Democratic Republic of the Congo government and rebel groups agreed to a one-month humanitarian ceasefire in the country’s east, where fighting has hampered efforts to contain an Ebola outbreak. It matters because even a temporary pause could open aid access in one of the world’s most dangerous overlapping conflict and public-health crises.</div>
+                                <div class="vote" data-url="https://www.theguardian.com/world/2027/jan/01/dr-congo-ceasefire-rebel-groups" data-headline="DR Congo and Rebels Agree One-Month Ceasefire" data-theme="Top Stories" data-section="world_news" data-date="2027-01-02">
     <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
     <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
 </div>
@@ -1460,14 +1589,16 @@
                         <div class="article">
                             <div class="article-text">
                                 
-                                <h3><a href="https://news.google.com/rss/articles/CBMipAFBVV95cUxOX3NLbXJndnN0amRPa1poSF9CVDNNUHpJZmd1ZHdKRklza1NXTEJzZk1BWmhmS0s2VDRyRU02MjBRcmc3UUFTeXhaVDJPYms0MFJDTWgzRTEtZ0wzbDFVb2ZKb2tZb05hSm5wYWVmODZUSlRzWXhRQkhHVXJOaENOaGdWazdBdk9Ec28xdEt3N0NOVnRUaFQ0QUs2VUhpbWJkMTVnSQ?oc=5" target="_blank">China Drafts AI Law to Curb ‘Extreme Risks’</a></h3>
-                                <div class="source">AP News</div>
-                                <div class="summary">China called for strict new controls on artificial intelligence in a draft law aimed at reducing what officials described as extreme risks. It matters because Beijing’s rules could shape global AI governance and compliance burdens for companies operating in China.</div>
-                                <div class="vote" data-url="https://news.google.com/rss/articles/CBMipAFBVV95cUxOX3NLbXJndnN0amRPa1poSF9CVDNNUHpJZmd1ZHdKRklza1NXTEJzZk1BWmhmS0s2VDRyRU02MjBRcmc3UUFTeXhaVDJPYms0MFJDTWgzRTEtZ0wzbDFVb2ZKb2tZb05hSm5wYWVmODZUSlRzWXhRQkhHVXJOaENOaGdWazdBdk9Ec28xdEt3N0NOVnRUaFQ0QUs2VUhpbWJkMTVnSQ?oc=5" data-headline="China Drafts AI Law to Curb ‘Extreme Risks’" data-theme="Top Stories" data-section="world_news" data-date="2027-01-02">
+                                <h3><a href="https://www.theguardian.com/world/2026/dec/31/minority-arabs-flee-niger-ahead-of-expulsion-order" target="_blank">Tens of Thousands Flee Niger Expulsion Order</a></h3>
+                                <div class="source">World news | The Guardian</div>
+                                <div class="summary">Tens of thousands of Mahamid Arab nomads have fled Niger ahead of a junta deadline ordering them to leave over alleged support for jihadists. The order matters because rights groups warn it could render a minority population stateless and deepen instability in the Sahel.</div>
+                                <div class="vote" data-url="https://www.theguardian.com/world/2026/dec/31/minority-arabs-flee-niger-ahead-of-expulsion-order" data-headline="Tens of Thousands Flee Niger Expulsion Order" data-theme="Top Stories" data-section="world_news" data-date="2027-01-02">
     <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
     <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
 </div>
                             </div>
+                            
+                                <img class="article-thumb" src="https://i.guim.co.uk/img/media/e5a02bbd981efb3341f5118a2a28c6c0ebc7fe54/531_0_4000_3200/master/4000.jpg?width=140&quality=85&auto=format&fit=max&s=ddec56efea9053165e814176b1e55e29" alt="" onerror="this.style.display='none'">
                             
                         </div>
                     
@@ -1482,10 +1613,10 @@
                         <div class="article">
                             <div class="article-text">
                                 <div class="thread-badge">Developing &middot; Day 6 &middot; Iran war diplomacy</div>
-                                <h3><a href="https://www.aljazeera.com/news/2027/1/2/us-israel-strikes-target-irans-supreme-leader-and-other-officials-reports?traffic_source=rss" target="_blank">U.S.-Israel Strikes Target Iran’s Supreme Leader</a></h3>
+                                <h3><a href="https://www.aljazeera.com/news/2027/1/2/alerts-issued-as-iran-attacks-gulf-nations-in-response-to-us-israel-strikes" target="_blank">Iran Says It Hit U.S. Bases Across Gulf</a></h3>
                                 <div class="source">Al Jazeera</div>
-                                <div class="summary">Renewed U.S.-Israeli attacks on Iran reportedly targeted Supreme Leader Ali Khamenei and other senior officials, killing former nuclear negotiator Saeed Jalili as Tehran fired missiles in retaliation. It matters because the campaign has shifted from strikes on facilities to apparent leadership targeting, sharply raising the risk of a wider regional war.</div>
-                                <div class="vote" data-url="https://www.aljazeera.com/news/2027/1/2/us-israel-strikes-target-irans-supreme-leader-and-other-officials-reports?traffic_source=rss" data-headline="U.S.-Israel Strikes Target Iran’s Supreme Leader" data-theme="Politics &amp; Geopolitics" data-section="world_news" data-date="2027-01-02">
+                                <div class="summary">Iran’s IRGC said it targeted U.S. bases and a radar site in four Gulf countries in retaliation for renewed U.S.-Israeli strikes. It matters because the conflict is now spreading beyond Iran, raising the risk of a wider regional war involving American allies and energy chokepoints.</div>
+                                <div class="vote" data-url="https://www.aljazeera.com/news/2027/1/2/alerts-issued-as-iran-attacks-gulf-nations-in-response-to-us-israel-strikes" data-headline="Iran Says It Hit U.S. Bases Across Gulf" data-theme="Politics &amp; Geopolitics" data-section="world_news" data-date="2027-01-02">
     <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
     <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
 </div>
@@ -1500,34 +1631,34 @@
                         <div class="article">
                             <div class="article-text">
                                 <div class="thread-badge">Developing &middot; Day 6 &middot; Iran war diplomacy</div>
-                                <h3><a href="https://www.aljazeera.com/video/newsfeed/2027/1/2/explosions-rock-baghdads-green-zone-after-strikes-on-pmf-headquarters?traffic_source=rss" target="_blank">Baghdad Green Zone Rocked After PMF Headquarters Struck</a></h3>
-                                <div class="source">Al Jazeera</div>
-                                <div class="summary">Explosions and sirens were reported in Baghdad’s Green Zone after strikes hit headquarters linked to Iraq’s Popular Mobilization Forces. It matters because attacks on Iran-aligned groups in Iraq suggest the U.S.-Israel confrontation with Tehran is already spilling into a broader regional battlefield.</div>
-                                <div class="vote" data-url="https://www.aljazeera.com/video/newsfeed/2027/1/2/explosions-rock-baghdads-green-zone-after-strikes-on-pmf-headquarters?traffic_source=rss" data-headline="Baghdad Green Zone Rocked After PMF Headquarters Struck" data-theme="Politics &amp; Geopolitics" data-section="world_news" data-date="2027-01-02">
-    <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
-    <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
-</div>
-                            </div>
-                            
-                        </div>
-                    
-                
-                    
-
-                    
-                        <div class="article">
-                            <div class="article-text">
-                                <div class="thread-badge">Developing &middot; Day 6 &middot; Iran war diplomacy</div>
-                                <h3><a href="https://www.nytimes.com/2027/01/01/us/politics/trump-iran-intelligence.html" target="_blank">Trump Moves to Declassify Iran Intelligence</a></h3>
+                                <h3><a href="https://www.nytimes.com/2027/01/01/us/politics/trump-iran-intelligence.html" target="_blank">Trump to Declassify Iran Intelligence to Justify Strikes</a></h3>
                                 <div class="source">The New York Times</div>
-                                <div class="summary">The White House plans to release sensitive intelligence on Iran as President Trump seeks to justify the renewed bombing campaign. It matters because the move sets up a high-stakes fight with an incoming Democratic Congress over war powers, evidence and the administration’s endgame.</div>
-                                <div class="vote" data-url="https://www.nytimes.com/2027/01/01/us/politics/trump-iran-intelligence.html" data-headline="Trump Moves to Declassify Iran Intelligence" data-theme="Politics &amp; Geopolitics" data-section="world_news" data-date="2027-01-02">
+                                <div class="summary">The White House plans to release sensitive intelligence as President Trump seeks to defend his decision to renew military action against Iran. It matters because the disclosure could shape the coming fight with a newly Democratic Congress over war powers and the evidence behind the campaign.</div>
+                                <div class="vote" data-url="https://www.nytimes.com/2027/01/01/us/politics/trump-iran-intelligence.html" data-headline="Trump to Declassify Iran Intelligence to Justify Strikes" data-theme="Politics &amp; Geopolitics" data-section="world_news" data-date="2027-01-02">
     <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
     <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
 </div>
                             </div>
                             
                                 <img class="article-thumb" src="https://static01.nyt.com/images/2027/01/01/multimedia/01dc-intel-iran/01dc-intel-iran-mediumSquareAt3X.jpg" alt="" onerror="this.style.display='none'">
+                            
+                        </div>
+                    
+                
+                    
+
+                    
+                        <div class="article">
+                            <div class="article-text">
+                                <div class="thread-badge">Developing &middot; Day 6 &middot; Iran war diplomacy</div>
+                                <h3><a href="https://www.aljazeera.com/news/2027/1/2/lebanon-president-warns-country-cannot-be-drawn-into-new" target="_blank">Lebanon Warns Against Being Pulled Into Iran War</a></h3>
+                                <div class="source">Al Jazeera</div>
+                                <div class="summary">Lebanese President Joseph Aoun urged citizens and factions not to drag Lebanon into other countries’ wars after renewed U.S. and Israeli attacks on Iran. It matters because Lebanon is a key potential flashpoint for regional spillover if Iran-aligned groups open another front.</div>
+                                <div class="vote" data-url="https://www.aljazeera.com/news/2027/1/2/lebanon-president-warns-country-cannot-be-drawn-into-new" data-headline="Lebanon Warns Against Being Pulled Into Iran War" data-theme="Politics &amp; Geopolitics" data-section="world_news" data-date="2027-01-02">
+    <button type="button" data-v="1" title="More stories like this">&#128077; More like this</button>
+    <button type="button" data-v="-1" title="Fewer stories like this">&#128078; Less</button>
+</div>
+                            </div>
                             
                         </div>
                     
@@ -1550,7 +1681,7 @@
         <!-- Section: YC Batch -->
         <section class="section">
             <h2 class="section-header">
-                <span class="section-icon">&#128640;</span> YC W27
+                <span class="section-icon">&#128640;</span> YC W26
                 <span class="section-sub">Companies &amp; Updates from Y Combinator</span>
             </h2>
             
@@ -1562,14 +1693,14 @@
                         <div class="yc-number">1</div>
                         <div class="yc-content">
                             <h3>
-                                <a href="https://www.ycombinator.com/companies/agentweb" target="_blank">AgentWeb</a>
-                                <span class="yc-batch-tag">W27</span>
+                                <a href="https://www.ycombinator.com/companies/maywood" target="_blank">Maywood</a>
+                                <span class="yc-batch-tag">W26</span>
                                 
                                 
                                 
-                                <span class="sector-pill sector-ai">Developer Tools / AI Infrastructure</span>
+                                <span class="sector-pill sector-ai">AI / Fintech</span>
                             </h3>
-                            <div class="yc-desc">AgentWeb turns real websites into verified, callable actions that AI agents can execute reliably without browser automation.</div>
+                            <div class="yc-desc">Finance-compliant proactive AI that automates M&A deal workflows, relationship tracking, diligence, and deal-team execution.</div>
                         </div>
                     </div>
                     
@@ -1577,14 +1708,14 @@
                         <div class="yc-number">2</div>
                         <div class="yc-content">
                             <h3>
-                                <a href="https://www.ycombinator.com/companies/xulux" target="_blank">Xulux</a>
-                                <span class="yc-batch-tag">W27</span>
+                                <a href="https://www.ycombinator.com/companies/unifold" target="_blank">Unifold</a>
+                                <span class="yc-batch-tag">W26</span>
                                 
                                 
                                 
-                                <span class="sector-pill sector-ai">Developer Tools / AI</span>
+                                <span class="sector-pill sector-crypto">Crypto / Web3 Infrastructure</span>
                             </h3>
-                            <div class="yc-desc">Xulux helps devtool companies improve agent integrations by automatically creating evolving evals and benchmarks for AI agents.</div>
+                            <div class="yc-desc">Developer-first API and SDK for multi-chain crypto deposits and stablecoin payment infrastructure.</div>
                         </div>
                     </div>
                     
@@ -1592,14 +1723,14 @@
                         <div class="yc-number">3</div>
                         <div class="yc-content">
                             <h3>
-                                <a href="https://www.ycombinator.com/companies/pancake" target="_blank">Pancake</a>
-                                <span class="yc-batch-tag">W27</span>
+                                <a href="https://www.ycombinator.com/companies/proximitty" target="_blank">Proximitty</a>
+                                <span class="yc-batch-tag">W26</span>
                                 
                                 
                                 
-                                <span class="sector-pill sector-ai">AI Infrastructure / Sales Tech</span>
+                                <span class="sector-pill sector-ai">AI / Fintech</span>
                             </h3>
-                            <div class="yc-desc">Pancake provides infrastructure for AI agents to run revenue workflows using unified GTM data, pattern detection, and cloud execution.</div>
+                            <div class="yc-desc">AI operating system for commercial lending that automates document ingestion, financial spreading, loan operations, and covenant tracking.</div>
                         </div>
                     </div>
                     
@@ -1607,14 +1738,14 @@
                         <div class="yc-number">4</div>
                         <div class="yc-content">
                             <h3>
-                                <a href="https://www.ycombinator.com/companies/asterline" target="_blank">Asterline</a>
-                                <span class="yc-batch-tag">W27</span>
+                                <a href="https://www.ycombinator.com/companies/kita" target="_blank">Kita</a>
+                                <span class="yc-batch-tag">W26</span>
                                 
                                 
                                 
-                                <span class="sector-pill sector-ai">Fintech / AI Trading</span>
+                                <span class="sector-pill sector-ai">AI / Fintech Infrastructure</span>
                             </h3>
-                            <div class="yc-desc">Asterline develops AI systems for autonomous quantitative research that equip agents with data and compute to find market inefficiencies.</div>
+                            <div class="yc-desc">AI credit infrastructure for lenders in emerging markets, using vision-language models to automate underwriting from messy financial documents.</div>
                         </div>
                     </div>
                     
@@ -1622,14 +1753,14 @@
                         <div class="yc-number">5</div>
                         <div class="yc-content">
                             <h3>
-                                <a href="https://www.ycombinator.com/companies/loandock" target="_blank">Loandock</a>
-                                <span class="yc-batch-tag">W27</span>
+                                <a href="https://www.ycombinator.com/companies/turnstone" target="_blank">Turnstone</a>
+                                <span class="yc-batch-tag">W26</span>
                                 
                                 
                                 
-                                <span class="sector-pill sector-ai">Fintech / AI</span>
+                                <span class="sector-pill sector-ai">AI / Developer Tools</span>
                             </h3>
-                            <div class="yc-desc">Loandock builds Clara, an AI loan processor that helps mortgage brokers and lenders manage loans from contract to close.</div>
+                            <div class="yc-desc">Model-agnostic desktop agent platform that lets users run persistent AI agents using existing AI subscriptions and API keys.</div>
                         </div>
                     </div>
                     
@@ -1637,14 +1768,14 @@
                         <div class="yc-number">6</div>
                         <div class="yc-content">
                             <h3>
-                                <a href="https://www.ycombinator.com/companies/lucebox" target="_blank">Lucebox</a>
-                                <span class="yc-batch-tag">W27</span>
+                                <a href="https://www.ycombinator.com/companies/copperlane" target="_blank">Copperlane</a>
+                                <span class="yc-batch-tag">W26</span>
                                 
                                 
                                 
-                                <span class="sector-pill sector-ai">AI Infrastructure / Open Source</span>
+                                <span class="sector-pill sector-ai">AI / Fintech</span>
                             </h3>
-                            <div class="yc-desc">Lucebox makes private local-AI inference workstations and an open-source inference engine for developers using coding agents.</div>
+                            <div class="yc-desc">AI-native mortgage origination system that verifies borrower documents and automates initial underwriting tasks.</div>
                         </div>
                     </div>
                     
@@ -1652,14 +1783,14 @@
                         <div class="yc-number">7</div>
                         <div class="yc-content">
                             <h3>
-                                <a href="https://www.ycombinator.com/companies/protoflow-ai" target="_blank">ProtoFlow AI</a>
-                                <span class="yc-batch-tag">W27</span>
+                                <a href="https://www.ycombinator.com/companies/end-close" target="_blank">End Close</a>
+                                <span class="yc-batch-tag">W26</span>
                                 
                                 
                                 
-                                <span class="sector-pill sector-ai">AI / Developer Tools</span>
+                                <span class="sector-pill sector-fintech">Fintech / Payments Infrastructure</span>
                             </h3>
-                            <div class="yc-desc">ProtoFlow AI is an AI-native PCB design tool that turns plain-English hardware requirements into editable electronic designs.</div>
+                            <div class="yc-desc">AI-powered reconciliation platform for high-volume payments companies, fintechs, marketplaces, banks, and payroll providers.</div>
                         </div>
                     </div>
                     
@@ -1667,14 +1798,14 @@
                         <div class="yc-number">8</div>
                         <div class="yc-content">
                             <h3>
-                                <a href="https://www.ycombinator.com/companies/hexera" target="_blank">Hexera</a>
-                                <span class="yc-batch-tag">W27</span>
+                                <a href="https://www.ycombinator.com/companies/sponge" target="_blank">Sponge</a>
+                                <span class="yc-batch-tag">W26</span>
                                 
                                 
                                 
-                                <span class="sector-pill sector-ai">AI / Engineering Infrastructure</span>
+                                <span class="sector-pill sector-ai">AI Infrastructure / Fintech</span>
                             </h3>
-                            <div class="yc-desc">Hexera is building an autonomous meshing engineer that converts industrial CAD into solver-ready mesh in hours instead of days.</div>
+                            <div class="yc-desc">Financial infrastructure for the agent economy, enabling AI agents to autonomously onboard to APIs and pay for usage.</div>
                         </div>
                     </div>
                     
@@ -1702,21 +1833,21 @@
                     <div class="india-item">
                         <h3><a href="https://inc42.com/buzz/zepto-raises-%e2%82%b9444-cr-in-glade-brook-led-pre-ipo-placement/" target="_blank">Zepto Raises ₹444 Cr In Glade Brook-Led Pre-IPO Placement</a></h3>
                         <div class="india-source">Inc42 Media</div>
-                        <div class="india-summary">Quick commerce major Zepto raised ₹444.4 crore, or about $48 million, from 10 investors including Glade Brook, Goodwater Capital and Avra. The financing strengthens its balance sheet ahead of a planned public listing.</div>
+                        <div class="india-summary">Quick commerce major Zepto raised ₹444.4 crore, or about $48 million, from 10 investors including Glade Brook, Goodwater Capital and Avra. The pre-IPO placement strengthens Zepto’s balance sheet ahead of its expected public-market plans.</div>
                     </div>
                 
                     
                     <div class="india-item">
-                        <h3><a href="https://yourstory.com/2026/12/honasa-buys-26-stake-more-in-couch-commerce-for-rs-85-cr" target="_blank">Honasa Buys Additional 26% Stake In Couch Commerce For Rs 85 Cr</a></h3>
+                        <h3><a href="https://yourstory.com/2026/12/honasa-buys-26-stake-more-in-couch-commerce-for-rs-85-cr" target="_blank">Honasa buys 26% stake more in Couch Commerce for Rs 85 cr</a></h3>
                         <div class="india-source">YourStory RSS Feed</div>
-                        <div class="india-summary">Mamaearth parent Honasa Consumer will acquire an additional 26% stake in Couch Commerce for Rs 85 crore, after buying 25% in December 2025. The deal is aimed at expanding Honasa’s beauty and personal care portfolio across differentiated, premiumising categories.</div>
+                        <div class="india-summary">Mamaearth parent Honasa Consumer will acquire an additional 26% stake in Couch Commerce for Rs 85 crore, after buying 25% in December 2025. The deal is aimed at expanding Honasa’s beauty and personal care portfolio into differentiated, premiumising categories.</div>
                     </div>
                 
                     
                     <div class="india-item">
-                        <h3><a href="https://economictimes.indiatimes.com/tech/startups/nexus-ventures-qualcomm-backed-moveinsync-technology-solutions-files-ipo-papers/articleshow/137162284.cms" target="_blank">Nexus, Bessemer-Backed MoveInSync Files Draft Papers For IPO</a></h3>
+                        <h3><a href="https://economictimes.indiatimes.com/tech/startups/nexus-ventures-qualcomm-backed-moveinsync-technology-solutions-files-ipo-papers/articleshow/137162284.cms" target="_blank">Nexus, Bessemer-backed MoveInSync files draft papers for IPO</a></h3>
                         <div class="india-source">Tech-Economic Times</div>
-                        <div class="india-summary">AI-driven workplace commute solutions provider MoveInSync filed draft IPO papers, with the issue comprising fresh shares and an offer for sale. The company serves 459 enterprise clients across 33 countries and plans to use proceeds for debt repayment and acquisitions.</div>
+                        <div class="india-summary">Enterprise mobility startup MoveInSync filed draft IPO papers, combining a fresh issue with an offer for sale by investors and founders. The company plans to use proceeds for debt repayment and acquisitions as it serves 459 enterprise clients across 33 countries.</div>
                     </div>
                 
                     
@@ -1726,9 +1857,9 @@
                         </div>
                     
                     <div class="india-item">
-                        <h3><a href="https://yourstory.com/2027/01/adani-bets-rs-25-lakh-cr-on--nuclear-power-commits-100b-to-ai-data-centres" target="_blank">Adani Commits $100B To AI Data Centres, Bets Rs 2.5 Lakh Cr On Nuclear Power</a></h3>
+                        <h3><a href="https://yourstory.com/2027/01/adani-bets-rs-25-lakh-cr-on--nuclear-power-commits-100b-to-ai-data-centres" target="_blank">Adani bets Rs 2.5 lakh cr on nuclear power, commits $100B to AI data centres</a></h3>
                         <div class="india-source">YourStory RSS Feed</div>
-                        <div class="india-summary">Adani Group plans to make five generational bets across energy, infrastructure and artificial intelligence, including a $100 billion commitment to AI data centres. The group also plans to invest Rs 2.5 lakh crore in nuclear power as part of its strategic infrastructure push.</div>
+                        <div class="india-summary">The Adani Group plans major investments across strategic sectors, including a $100 billion commitment to AI data centres. The group said energy, infrastructure and artificial intelligence will be central to strengthening India’s strategic capabilities.</div>
                     </div>
                 
                     
@@ -1741,28 +1872,28 @@
                     <div class="india-item">
                         <h3><a href="https://inc42.com/buzz/npci-extends-upi-market-share-cap-deadline-december-transactions-hit-record-2585-cr/" target="_blank">NPCI Extends UPI Market Share Cap Deadline, December Transactions Hit Record 2,585 Cr</a></h3>
                         <div class="india-source">Inc42 Media</div>
-                        <div class="india-summary">NPCI extended the deadline for existing third-party UPI apps to comply with the 30% market share cap by another year. UPI also hit a record 2,585 crore transactions in December, underscoring continued growth in India’s digital payments ecosystem.</div>
+                        <div class="india-summary">NPCI has extended the deadline for existing third-party UPI apps to comply with market share caps by another year. The update comes as UPI transactions hit a record 2,585 crore in December.</div>
                     </div>
                 
                     
                     <div class="india-item">
-                        <h3><a href="https://yourstory.com/2026/12/starlink-jio-satellite-and-oneweb-get-licence-for-satellite-internet" target="_blank">Starlink, Jio, OneWeb Still Await Spectrum Allocation For Satellite Broadband Services</a></h3>
+                        <h3><a href="https://yourstory.com/2027/01/amid-cyber-threats-rbi-starts-hiring-chiefs-for-ai-tech-information-security" target="_blank">Amid cyber threats, RBI starts hiring chiefs for AI, tech, information security</a></h3>
                         <div class="india-source">YourStory RSS Feed</div>
-                        <div class="india-summary">The government has granted satellite communication licences to Starlink, Jio and OneWeb-led entities, but services cannot begin until spectrum is allocated and other regulatory conditions are met. Satellite internet is expected to be a major expansion area for broadband access in India.</div>
+                        <div class="india-summary">The Reserve Bank of India has begun hiring senior leaders for artificial intelligence, technology, fintech and information security roles. The move comes amid rising cyber threats and growing regulatory focus on technology risk in financial services.</div>
                     </div>
                 
                     
                     <div class="india-item">
-                        <h3><a href="https://www.livemint.com/technology/amid-cyber-threats-rbi-starts-hiring-chiefs-for-ai-tech-information-security-11798814639399.html" target="_blank">Amid Cyber Threats, RBI Starts Hiring Chiefs For AI, Tech, Information Security</a></h3>
+                        <h3><a href="https://www.livemint.com/technology/will-your-whatsapp-and-telegram-stop-working-starting-today-check-new-sim-binding-rules-from-january-1-2027-11798784507337.html" target="_blank">New WhatsApp, Telegram SIM-binding rules from January 1, 2027: Will your app stop working from today?</a></h3>
                         <div class="india-source">mint - technology</div>
-                        <div class="india-summary">The Reserve Bank of India has started hiring senior leaders for artificial intelligence, technology and information security roles. The move comes as financial regulators increase focus on AI governance, cyber resilience and digital infrastructure oversight.</div>
+                        <div class="india-summary">India’s new SIM-binding rules for WhatsApp, Telegram and six other messaging apps took effect on January 1, 2027. The measure is intended to curb misuse of messaging platforms for cybercrime, online fraud and scams.</div>
                     </div>
                 
                     
                     <div class="india-item">
-                        <h3><a href="https://www.livemint.com/technology/will-your-whatsapp-and-telegram-stop-working-starting-today-check-new-sim-binding-rules-from-january-1-2027-11798784507337.html" target="_blank">India’s New SIM-Binding Rules For WhatsApp, Telegram Take Effect From January 1</a></h3>
-                        <div class="india-source">mint - technology</div>
-                        <div class="india-summary">India’s SIM-binding rules for WhatsApp, Telegram and other messaging apps take effect from January 1, 2027. The government says the measure is intended to curb misuse of messaging services for cybercrime, online fraud and scams.</div>
+                        <h3><a href="https://economictimes.indiatimes.com/tech/technology/big-tech-platforms-could-face-criminal-and-financial-consequences-over-online-harm-ashwini-vaishnaw/articleshow/137241803.cms" target="_blank">Big tech platforms could face criminal and financial consequences over online harm: Ashwini Vaishnaw</a></h3>
+                        <div class="india-source">Tech-Economic Times</div>
+                        <div class="india-summary">IT Minister Ashwini Vaishnaw said large technology platforms could face criminal and financial consequences for online harms. He highlighted the imbalance between powerful platforms and ordinary users, stressing that citizen safety must take priority over platform business models.</div>
                     </div>
                 
             
@@ -1775,7 +1906,7 @@
                 <span class="section-sub">X / Twitter</span>
             </h2>
             
-                <div class="section-error">The tech timeline is opening the new year in a reflective but anxious mood: mourning a foundational internet figure, arguing over whether AI has crossed from tool to autonomous actor, and debating how much government should intervene as cyberattacks, data-center fights, privacy breaches, and model-safety fears pile up.</div>
+                <div class="section-error">The tech timeline is being pulled in two directions today: awe at AI’s accelerating capabilities and anxiety over what those capabilities are doing to security, privacy, labor, copyright, and public policy. Expect a heavy mix of AI-safety arguments, cybersecurity alarm, open-model benchmarking, and tributes to one of the internet’s foundational figures.</div>
             
         </section>
 
@@ -1791,11 +1922,11 @@
                         <div class="product">
                             <span class="product-number">1</span>
                             
-                                <div class="product-icon">I</div>
+                                <div class="product-icon">P</div>
                                 <div class="product-content">
-                                    <h3><a href="https://www.producthunt.com/products/ideogram" target="_blank">Ideogram Canvas</a></h3>
-                                    <div class="tagline">Build reusable AI workflows for image, video and 3D</div>
-                                    <div class="description">Ideogram Canvas is a creative workflow builder for generating and refining images, video, and 3D assets with AI. What makes it worth watching is its emphasis on reusable pipelines, turning one-off prompts into repeatable production systems for designers, marketers, and creators.</div>
+                                    <h3><a href="https://www.producthunt.com/products/pastry-2" target="_blank">Pastry</a></h3>
+                                    <div class="tagline">A Mac design app you share with Claude, Codex and Cursor</div>
+                                    <div class="description">Pastry is a Mac-based design app built for collaborating not just with teammates, but with AI coding assistants like Claude, Codex and Cursor. It is interesting because it treats design files as part of the AI-assisted product workflow, helping bridge the gap between visual design and code.</div>
                                 </div>
                             
                         </div>
@@ -1803,40 +1934,40 @@
                         <div class="product">
                             <span class="product-number">2</span>
                             
-                                <div class="product-icon">S</div>
-                                <h3><a href="https://www.producthunt.com/products/spotyum" target="_blank">Spotyum</a></h3>
-                                <div class="tagline">See food in a video? Get its name, then order or cook it</div>
-                                <div class="description">Spotyum identifies dishes you spot in videos, then helps you either order them or find a way to cook them yourself. It is interesting because it connects visual discovery, food recognition, and real-world action in the exact moment a craving begins.</div>
+                                <div class="product-icon">G</div>
+                                <h3><a href="https://www.producthunt.com/products/git-jukebox" target="_blank">git-jukebox</a></h3>
+                                <div class="tagline">Turn your GitHub commits into a cozy little song</div>
+                                <div class="description">git-jukebox transforms your GitHub commit history into a short, cozy musical track. It is a charming example of developer tooling as personal storytelling, turning the often dry record of code changes into something playful and shareable.</div>
                             
                         </div>
                     
                         <div class="product">
                             <span class="product-number">3</span>
                             
-                                <div class="product-icon">A</div>
-                                <h3><a href="https://www.producthunt.com/products/ai-usb-hub" target="_blank">AI USB Hub</a></h3>
-                                <div class="tagline">Let your AI agent reboot one USB device at a time</div>
-                                <div class="description">AI USB Hub gives software agents the ability to power-cycle individual USB devices remotely, one port at a time. It is a niche but clever piece of infrastructure for labs, robotics setups, developer rigs, and unattended systems where a simple reboot can save a human trip.</div>
+                                <div class="product-icon">T</div>
+                                <h3><a href="https://www.producthunt.com/products/timbrel" target="_blank">Timbrel</a></h3>
+                                <div class="tagline">Split any song into stems and play your part</div>
+                                <div class="description">Timbrel lets musicians split songs into individual stems, such as vocals, drums, bass and guitar, so they can isolate parts and play along. It stands out as a practical practice tool for learners, cover artists and hobbyists who want a more interactive way to study music.</div>
                             
                         </div>
                     
                         <div class="product">
                             <span class="product-number">4</span>
                             
-                                <div class="product-icon">R</div>
-                                <h3><a href="https://www.producthunt.com/products/aware-10" target="_blank">Remote for Aware Sessions</a></h3>
-                                <div class="tagline">Share a live coding agent session with a link</div>
-                                <div class="description">Remote for Aware Sessions lets users share a live coding agent session through a simple link, making it easier to observe, collaborate, or hand off AI-assisted development work. It stands out because coding agents are quickly becoming team tools, and shared visibility may be key to making them trustworthy in real workflows.</div>
+                                <div class="product-icon">N</div>
+                                <h3><a href="https://www.producthunt.com/products/notion" target="_blank">Notion Custom Blocks</a></h3>
+                                <div class="tagline">Build your own tools inside Notion by describing them</div>
+                                <div class="description">Notion Custom Blocks lets users create tailored tools inside Notion simply by describing what they need. It is notable because it pushes Notion beyond documents and databases toward a more flexible workspace where non-programmers can generate mini-apps for their own workflows.</div>
                             
                         </div>
                     
                         <div class="product">
                             <span class="product-number">5</span>
                             
-                                <div class="product-icon">U</div>
-                                <h3><a href="https://www.producthunt.com/products/unsloth" target="_blank">Unsloth Creative Studio</a></h3>
-                                <div class="tagline">Create images, video and audio with local AI</div>
-                                <div class="description">Unsloth Creative Studio brings image, video, and audio generation to local AI setups, giving creators more control over how and where their media is produced. Its appeal lies in combining generative media tools with local execution, which can mean lower costs, more privacy, and less dependence on cloud platforms.</div>
+                                <div class="product-icon">C</div>
+                                <h3><a href="https://www.producthunt.com/products/claude" target="_blank">Claude Live Translation</a></h3>
+                                <div class="tagline">Turn one phone into a two-way voice translator</div>
+                                <div class="description">Claude Live Translation turns a single phone into a real-time, two-way voice translator for conversations across languages. It is compelling because it makes advanced AI translation feel less like a separate app and more like a natural layer over everyday communication.</div>
                             
                         </div>
                     
@@ -1859,22 +1990,22 @@
                             <span class="paper-category cat-robotics">Robotics</span>
                             <h3><a href="https://huggingface.co/papers/2612.51192" target="_blank">DreamOne: Video-Only Dreaming Enables Self-Improving Unified World-Action Models</a></h3>
                             <div class="paper-meta">
-                                <span class="paper-lab">Shanghai AI Laboratory</span>
+                                <span class="paper-lab">Unknown</span>
                                  &middot; Junyu Zhang, Mingtong Zhang, Runpei Dong
                             </div>
                             
                             <div class="paper-why-label">Why it matters</div>
                             <ol class="paper-why-points">
                                 
-                                <li>DreamOne adapts world-action models to imagine successful robot videos before producing actions for unseen manipulation tasks.</li>
+                                <li>DreamOne adapts world-action models to imagine successful robot executions using only video, then improves action policies.</li>
                                 
-                                <li>Its new video-only dreaming loop transfers physical-interaction knowledge without requiring additional robot action labels.</li>
+                                <li>The genuinely new idea is video-only dreaming for self-improving unified world-action models without extra robot demonstrations.</li>
                                 
-                                <li>The paper reports self-improvement from generated successful trajectories, directly targeting generalization failures in current VLA policies.</li>
+                                <li>Its credibility comes from targeting generalization to unseen tasks, the hardest failure mode for current VLA policies.</li>
                                 
-                                <li>It matters for robotics teams using video-pretrained models but lacking large task-specific robot datasets.</li>
+                                <li>Robotics teams training vision-language-action models can use video knowledge instead of collecting costly physical rollouts.</li>
                                 
-                                <li>Going forward, WAM training can use imagined success videos as reusable post-training data for new robot skills.</li>
+                                <li>It points toward robot learners that bootstrap from generative video models before real-world deployment.</li>
                                 
                             </ol>
                             
@@ -1893,9 +2024,9 @@
             
                 
                 <div class="thisday-block">
-                    <div class="thisday-occasion">Margashirsha Krishna Paksha Dashami</div>
+                    <div class="thisday-occasion">Krishna Paksha Dashami</div>
                     
-                    <div class="thisday-panchang">Dashami tithi, Krishna Paksha, Margashirsha month; no major festival, vrat, jayanti, or observance is listed for New Delhi on January 02, 2027.</div>
+                    <div class="thisday-panchang">Dashami tithi until 2:24 PM, Krishna Paksha, Margashirsha month by Amanta reckoning; no major festival or vrat listed for New Delhi.</div>
                     
                     <div class="thisday-story">
                         
@@ -1904,7 +2035,7 @@
                             <figcaption class="img-credit"><a href="https://en.wikipedia.org/wiki/Nachiketa" target="_blank">Nachiketa · Wikipedia</a></figcaption>
                         </figure>
                         
-                        <p>On Krishna Paksha Dashami, tradition remembers the tenth lunar day as a time for restraint before the deeper austerity of Ekadashi arrives.</p><p>The tithi is often placed under the stern gaze of Yama, the lord who measures deeds and reminds beings that every life has a moral account.</p><p>In the Katha Upanishad, the boy Nachiketa is sent to Yama’s abode after asking his father to whom he will be given in sacrifice.</p><p>Yama is away, and Nachiketa waits for three nights without food, so the lord of death grants him three boons when he returns.</p><p>Nachiketa asks not for wealth or long pleasure, but for the secret of what remains after death, and Yama teaches him the path of the Self beyond fear.</p><p>The day asks observers to simplify the mind, settle debts of conduct, and prepare for the discipline and devotion of the coming Ekadashi.</p>
+                        <p>In some tithi traditions, Dashami is linked with Dharma, the principle of right order, and with Yama, the lord who weighs human deeds.</p><p>The Katha Upanishad tells of Nachiketa, a boy whose father Vajashravasa gives away old and useless cows while performing a sacrifice.</p><p>Seeing the hollowness of the gift, Nachiketa asks his father to whom he himself will be given, and in anger the father says, to Yama.</p><p>Nachiketa goes to Yama’s abode and waits three nights without hospitality, so Yama grants him three boons when he returns.</p><p>After asking for peace with his father and knowledge of the sacred fire, Nachiketa asks what happens after death, and Yama tests him with wealth, long life, and pleasures.</p><p>Nachiketa refuses the passing gifts and chooses truth, so the day asks observers to examine conduct, restrain desire, and keep dharma before comfort.</p>
                     </div>
                 </div>
                 
@@ -1915,8 +2046,8 @@
                     <div class="history-item">
                         <div class="history-year">1492</div>
                         <div class="history-content">
-                            <div class="history-event">Granada surrendered to Ferdinand II of Aragon and Isabella I of Castile, ending the last Muslim-ruled kingdom in Iberia.</div>
-                            <div class="history-why">it completed the Reconquista and reshaped Spain, Europe, and the wider Atlantic age that followed.</div>
+                            <div class="history-event">Granada surrendered to Ferdinand II of Aragon and Isabella I of Castile, ending the last Muslim-ruled state in the Iberian Peninsula.</div>
+                            <div class="history-why">it closed the Reconquista and helped shape early modern Spain, empire, and religious policy</div>
                         </div>
                         
                         <a href="https://en.wikipedia.org/wiki/Granada_War" target="_blank" title="Granada War · Wikipedia"><img class="history-thumb" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/La_Rendici%C3%B3n_de_Granada_-_Pradilla.jpg/330px-La_Rendici%C3%B3n_de_Granada_-_Pradilla.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail" alt="Granada War" loading="lazy" onerror="this.style.display='none'"></a>
@@ -1926,8 +2057,8 @@
                     <div class="history-item">
                         <div class="history-year">1905</div>
                         <div class="history-content">
-                            <div class="history-event">The Russian garrison at Port Arthur surrendered to Japan during the Russo-Japanese War.</div>
-                            <div class="history-why">it marked a decisive modern Asian victory over a European empire and helped trigger the Russian Revolution of 1905.</div>
+                            <div class="history-event">Russian forces surrendered Port Arthur to Japan during the Russo-Japanese War after a long siege.</div>
+                            <div class="history-why">it signaled Japan’s rise as a modern great power and exposed the weakness of imperial Russia</div>
                         </div>
                         
                         <a href="https://en.wikipedia.org/wiki/Siege_of_Port_Arthur" target="_blank" title="Siege of Port Arthur · Wikipedia"><img class="history-thumb" src="https://upload.wikimedia.org/wikipedia/commons/a/ac/RusShellJapLine1905.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled" alt="Siege of Port Arthur" loading="lazy" onerror="this.style.display='none'"></a>
@@ -1937,8 +2068,8 @@
                     <div class="history-item">
                         <div class="history-year">1959</div>
                         <div class="history-content">
-                            <div class="history-event">The Soviet Union launched Luna 1, the first spacecraft to escape Earth’s gravity and enter heliocentric orbit.</div>
-                            <div class="history-why">it opened the era of deep-space exploration beyond Earth orbit.</div>
+                            <div class="history-event">The Soviet Union launched Luna 1, the first spacecraft to escape Earth’s gravity and pass near the Moon.</div>
+                            <div class="history-why">it opened the era of interplanetary spaceflight</div>
                         </div>
                         
                         <a href="https://en.wikipedia.org/wiki/Luna_1" target="_blank" title="Luna 1 · Wikipedia"><img class="history-thumb" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/RIAN_archive_510848_Interplanetary_station_Luna_1_-_blacked.jpg/330px-RIAN_archive_510848_Interplanetary_station_Luna_1_-_blacked.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail" alt="Luna 1" loading="lazy" onerror="this.style.display='none'"></a>
@@ -1951,12 +2082,182 @@
             
         </section>
 
+        
+        <section class="section" id="sec-quiz" data-nav="Quiz">
+            <h2 class="section-header">
+                <span class="section-icon">&#129504;</span> The Daily Quiz
+                <span class="section-sub">3 questions on today's paper</span>
+            </h2>
+            <div id="quiz" data-date="2027-01-02">
+                
+                <div class="quiz-q" data-answer="0">
+                    <div class="qt">1. How many UPI transactions were recorded in December?</div>
+                    <div class="quiz-opts">
+                        <button type="button" data-i="0">2,585 crore</button><button type="button" data-i="1">1,850 crore</button><button type="button" data-i="2">3,200 crore</button><button type="button" data-i="3">985 crore</button>
+                    </div>
+                    <div class="quiz-explain">NPCI said UPI transactions hit a record 2,585 crore in December. <a href="https://inc42.com/buzz/npci-extends-upi-market-share-cap-deadline-december-transactions-hit-record-2585-cr/" target="_blank">Read the story</a></div>
+                </div>
+                
+                <div class="quiz-q" data-answer="1">
+                    <div class="qt">2. How much did Zepto raise in its Glade Brook-led pre-IPO placement?</div>
+                    <div class="quiz-opts">
+                        <button type="button" data-i="0">₹85 crore</button><button type="button" data-i="1">₹444.4 crore</button><button type="button" data-i="2">₹2.5 lakh crore</button><button type="button" data-i="3">₹1,000 crore</button>
+                    </div>
+                    <div class="quiz-explain">Zepto raised ₹444.4 crore, about $48 million, from 10 investors. <a href="https://inc42.com/buzz/zepto-raises-%e2%82%b9444-cr-in-glade-brook-led-pre-ipo-placement/" target="_blank">Read the story</a></div>
+                </div>
+                
+                <div class="quiz-q" data-answer="2">
+                    <div class="qt">3. At what range did the Fed hold policy after the Dec 10 hike?</div>
+                    <div class="quiz-opts">
+                        <button type="button" data-i="0">3.00–3.25%</button><button type="button" data-i="1">5.00–5.25%</button><button type="button" data-i="2">4.00–4.25%</button><button type="button" data-i="3">2.00–2.25%</button>
+                    </div>
+                    <div class="quiz-explain">The FOMC minutes showed policy was held at 4.00–4.25%. <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm" target="_blank">Read the story</a></div>
+                </div>
+                
+                <div class="quiz-score" id="quiz-score"></div>
+            </div>
+        </section>
+        
+
         <!-- Footer -->
         <footer class="footer">
-            Generated on 2027-01-02 10:42 IST &middot; Powered by AI
+            Generated on 2027-01-02 15:58 IST &middot; Powered by AI
         </footer>
     </div>
 
+    <script>
+    (function () {
+        var today = "2027-01-02";
+        var load = function (k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+        var save = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+        /* Dark mode */
+        var root = document.documentElement;
+        if (load("dd-dark", false)) root.classList.add("dark");
+        var toggleDark = function () { var on = root.classList.toggle("dark"); save("dd-dark", on); };
+        document.getElementById("tb-dark").addEventListener("click", toggleDark);
+
+        /* Section nav */
+        var sections = [].slice.call(document.querySelectorAll(".container > section"));
+        var nav = document.getElementById("tb-nav");
+        sections.forEach(function (sec, i) {
+            if (!sec.id) sec.id = "sec-" + i;
+            var label = sec.dataset.nav;
+            if (!label) {
+                var h = sec.querySelector(".section-header");
+                if (!h) return;
+                var sub = h.querySelector(".section-sub"), icon = h.querySelector(".section-icon");
+                label = h.textContent.replace(sub ? sub.textContent : "", "").replace(icon ? icon.textContent : "", "").trim();
+            }
+            var a = document.createElement("a");
+            a.href = "#" + sec.id; a.textContent = label; a.dataset.target = sec.id;
+            nav.appendChild(a);
+        });
+        var navLinks = [].slice.call(nav.querySelectorAll("a"));
+
+        /* Reading progress + active section */
+        var bar = document.getElementById("tb-progress");
+        var onScroll = function () {
+            var max = document.documentElement.scrollHeight - innerHeight;
+            bar.style.width = (max > 0 ? Math.min(100, scrollY / max * 100) : 100) + "%";
+            var current = null;
+            sections.forEach(function (sec) { if (sec.getBoundingClientRect().top < 120) current = sec.id; });
+            navLinks.forEach(function (a) {
+                var on = a.dataset.target === current;
+                if (on && !a.classList.contains("active")) a.scrollIntoView({block: "nearest", inline: "nearest"});
+                a.classList.toggle("active", on);
+            });
+        };
+        addEventListener("scroll", onScroll, {passive: true}); onScroll();
+
+        /* Keyboard: j/k jump sections, d dark mode */
+        addEventListener("keydown", function (e) {
+            if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea/i.test(e.target.tagName)) return;
+            if (e.key === "d") return toggleDark();
+            if (e.key !== "j" && e.key !== "k") return;
+            var tops = sections.map(function (s) { return s.getBoundingClientRect().top; });
+            var idx = e.key === "j" ? tops.findIndex(function (t) { return t > 90; })
+                                    : tops.map(function (t, i) { return t < -10 ? i : -1; }).filter(function (i) { return i >= 0; }).pop();
+            if (idx != null && idx >= 0) sections[idx].scrollIntoView({behavior: "smooth"});
+        });
+
+        /* Streak: consecutive days the paper was opened */
+        var visits = load("dd-visits", []);
+        if (visits.indexOf(today) < 0) { visits.push(today); visits = visits.slice(-400); save("dd-visits", visits); }
+        var streak = 0, d = new Date(today + "T12:00:00Z");
+        while (visits.indexOf(d.toISOString().slice(0, 10)) >= 0) { streak++; d.setUTCDate(d.getUTCDate() - 1); }
+        document.getElementById("tb-streak").textContent = streak > 1 ? "\uD83D\uDD25 " + streak + "-day streak" : "\uD83D\uDD25 Day 1";
+
+        /* Read marks: stories you opened get a tick, today and on later visits */
+        var read = load("dd-read", {});
+        var links = [].slice.call(document.querySelectorAll(".container section a[target=_blank]"))
+            .filter(function (a) { return !a.closest(".quiz-explain") && !a.closest(".img-credit"); });
+        var storyUrls = {};
+        links.forEach(function (a) { storyUrls[a.href] = 1; });
+        var total = Object.keys(storyUrls).length;
+        var paintRead = function () {
+            var n = 0;
+            links.forEach(function (a) { a.classList.toggle("is-read", !!read[a.href]); });
+            Object.keys(storyUrls).forEach(function (u) { if (read[u]) n++; });
+            document.getElementById("tb-read").textContent = n + "/" + total + " read";
+        };
+        links.forEach(function (a) {
+            a.addEventListener("click", function () {
+                read[a.href] = today;
+                var cutoff = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+                Object.keys(read).forEach(function (u) { if (read[u] < cutoff) delete read[u]; });
+                save("dd-read", read); paintRead();
+            });
+        });
+        paintRead();
+
+        /* Quiz */
+        var quiz = document.getElementById("quiz");
+        if (quiz) {
+            var qs = [].slice.call(quiz.querySelectorAll(".quiz-q"));
+            var results = load("dd-quiz", {});
+            var answers = (results[today] && results[today].answers) || {};
+            var scoreBox = document.getElementById("quiz-score");
+            var showScore = function () {
+                var done = Object.keys(answers).length;
+                if (done < qs.length) return;
+                var right = qs.filter(function (q, i) { return answers[i] === Number(q.dataset.answer); }).length;
+                results[today] = {answers: answers, score: right, of: qs.length};
+                save("dd-quiz", results);
+                var days = Object.keys(results).sort().slice(-7);
+                var wk = days.reduce(function (a, k) { return a + (results[k].score || 0); }, 0);
+                var wkOf = days.reduce(function (a, k) { return a + (results[k].of || 0); }, 0);
+                var msg = right === qs.length ? "Perfect score \uD83C\uDF89" : right === 0 ? "Tough one. Tomorrow's yours." : "Nice work";
+                scoreBox.innerHTML = right + " / " + qs.length + " &middot; " + msg +
+                    "<small>Last " + days.length + " day" + (days.length > 1 ? "s" : "") + ": " + wk + "/" + wkOf + " correct</small>";
+                scoreBox.classList.add("show");
+            };
+            var reveal = function (q, i, pick) {
+                var ans = Number(q.dataset.answer);
+                q.classList.add("done");
+                q.querySelectorAll("button").forEach(function (b) {
+                    var bi = Number(b.dataset.i);
+                    b.disabled = true;
+                    if (bi === ans) b.classList.add("right");
+                    else if (bi === pick) b.classList.add("wrong");
+                });
+            };
+            qs.forEach(function (q, i) {
+                if (answers[i] != null) reveal(q, i, answers[i]);
+                q.querySelector(".quiz-opts").addEventListener("click", function (e) {
+                    var b = e.target.closest("button");
+                    if (!b || b.disabled) return;
+                    answers[i] = Number(b.dataset.i);
+                    results[today] = {answers: answers};
+                    save("dd-quiz", results);
+                    reveal(q, i, answers[i]);
+                    showScore();
+                });
+            });
+            showScore();
+        }
+    })();
+    </script>
     <script>
     (function () {
         var KEY = "dd-votes";
