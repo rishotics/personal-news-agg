@@ -7,6 +7,7 @@ for a busy morning, and the quiz is a small reason to actually read it.
 
 import json
 import logging
+import re
 
 from services.llm_client import summarize
 
@@ -135,5 +136,6 @@ def build(sections: dict, markets: list | None = None) -> dict:
     if not top:
         raise ValueError("briefing came back empty")
     logger.info("Briefing: %d top items, %d quiz questions", len(top), len(quiz))
-    return {"one_liner": str(data.get("one_liner", "")).strip(), "top": top[:5], "quiz": quiz[:3],
+    one_liner = re.sub(r"^\s*today(?:\s+in\s+one\s+sentence)?\s*[:\-–—]\s*", "", str(data.get("one_liner", "")), flags=re.I).strip()
+    return {"one_liner": one_liner, "top": top[:5], "quiz": quiz[:3],
             "number": number, "explainer": explainer}

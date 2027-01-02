@@ -4,7 +4,7 @@ Daily newspaper-style aggregator with 7 sections, delivered as styled HTML + Tel
 Hosted at news.rishotics.com (Vercel), generated daily at 6 AM IST via EC2 cron.
 
 ## Sections
-0. **Front page briefing** (`sections/briefing.py`, runs after all sections, not in SECTION_MAP) - one LLM call over every linked item: "Today in one sentence", top 5 across sections, and a 3-question daily quiz. Drives the Telegram message (real stories, not counts). Failure is non-fatal
+0. **Front page briefing** (`sections/briefing.py`, runs after all sections, not in SECTION_MAP) - one LLM call over every linked item: "Today in one sentence", top 5 across sections, a 3-question daily quiz, a Number of the day, and a Finshots-style Explainer with "Room for disagreement". Drives the Telegram message (real stories, not counts). Failure is non-fatal
 1. **World News** - Ordered Tech & AI, Business & Markets, [Economy], Top Stories, Politics & Geopolitics. Items continue "developing" threads from recent editions and learn from reader 👍/👎 votes
 1b. **Economy** (`sections/economy.py`) - Fed rate/last move, Treasury yields, 2s10s & 3m10y curve, CPI/core PCE/jobs computed from FRED (keyless CSV), plus an LLM brief and 4 macro stories. Rendered inside World News after Business & Markets
 2. **Funding Rounds** - 5-8 notable AI/crypto/fintech funding rounds from TechCrunch, Crunchbase, The Block, CoinDesk
